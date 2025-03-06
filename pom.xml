@@ -16,7 +16,7 @@
     <packaging>pom</packaging>
 
     <modules>
-        <module>core-service</module>
+        <module>core</module>
         <module>chat-service</module>
         <module>notification-service</module>
         <module>map-service</module>
