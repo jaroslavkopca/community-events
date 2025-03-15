@@ -5,6 +5,10 @@ import {StatusBar} from 'expo-status-bar';
 
 export default function App() {
     const [username, setUsername] = useState('');
+    let url = `http://10.0.2.2:8090/users/register?username=${encodeURIComponent(username)}`;
+    if (Platform.OS === "web") {
+        url = `http://localhost:8090/users/register?username=${encodeURIComponent(username)}`;
+    }
 
     const showAlert = (title: string, message: string) => {
         if (Platform.OS === "web") {
@@ -20,7 +24,6 @@ export default function App() {
         }
 
         try {
-            const url = `http://10.0.2.2:8090/users/register?username=${encodeURIComponent(username)}`;
             const response = await fetch(url, {
                 method: 'POST',
                 headers: {

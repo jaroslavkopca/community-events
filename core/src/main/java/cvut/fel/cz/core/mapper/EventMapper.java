@@ -16,9 +16,8 @@ public class EventMapper extends GenericMapper<Event, EventDTO> {
     @Resource
     private ModelMapper modelMapper;
 
-    @Override
-    public EventDTO toDTO(Event entity, Class<EventDTO> dtoClass) {
-        EventDTO eventDTO = super.toDTO(entity, dtoClass);
+    public EventDTO toDTO(Event entity) {
+        EventDTO eventDTO = super.toDTO(entity, EventDTO.class);
 
         if (entity.getOrganizer() != null) {
             eventDTO.setOrganizerId(entity.getOrganizer().getId());
@@ -35,23 +34,19 @@ public class EventMapper extends GenericMapper<Event, EventDTO> {
         return eventDTO;
     }
 
-    @Override
-    public Event toEntity(EventDTO dto, Class<Event> entityClass) {
-        Event event = super.toEntity(dto, entityClass);
-        return event;
+    public Event toEntity(EventDTO dto) {
+        return super.toEntity(dto, Event.class);
     }
 
-    @Override
-    public List<EventDTO> toDTOList(List<Event> entityList, Class<EventDTO> dtoClass) {
+    public List<EventDTO> toDTOList(List<Event> entityList) {
         return entityList.stream()
-                .map(entity -> toDTO(entity, dtoClass))
+                .map(entity -> toDTO(entity, EventDTO.class))
                 .collect(Collectors.toList());
     }
 
-    @Override
-    public List<Event> toEntityList(List<EventDTO> dtoList, Class<Event> entityClass) {
+    public List<Event> toEntityList(List<EventDTO> dtoList) {
         return dtoList.stream()
-                .map(dto -> toEntity(dto, entityClass))
+                .map(dto -> toEntity(dto, Event.class))
                 .collect(Collectors.toList());
     }
 }

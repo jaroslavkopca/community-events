@@ -2,6 +2,7 @@ package cvut.fel.cz.core.mapper;
 
 import cvut.fel.cz.core.DTO.UserDTO;
 import cvut.fel.cz.core.model.User;
+import java.util.List;
 import org.springframework.stereotype.Component;
 
 /**
@@ -10,14 +11,20 @@ import org.springframework.stereotype.Component;
 @Component
 public class UserMapper extends GenericMapper<User, UserDTO> {
 
-    @Override
-    public UserDTO toDTO(User user, Class<UserDTO> dtoClass) {
-        return super.toDTO(user, dtoClass);
+    public UserDTO toDTO(User user) {
+        return super.toDTO(user, UserDTO.class);
     }
 
-    @Override
-    public User toEntity(UserDTO dto, Class<User> entityClass) {
-        return super.toEntity(dto, entityClass);
+    public User toEntity(UserDTO dto) {
+        return super.toEntity(dto, User.class);
+    }
+
+    public List<UserDTO> toDTOList(List<User> userList) {
+        return super.toDTOList(userList, UserDTO.class);
+    }
+
+    public List<User> toEntityList(List<UserDTO> dtoList) {
+        return super.toEntityList(dtoList, User.class);
     }
 
 }
