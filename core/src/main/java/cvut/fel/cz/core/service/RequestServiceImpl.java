@@ -1,0 +1,30 @@
+package cvut.fel.cz.core.service;
+
+import cvut.fel.cz.core.DTO.RequestDTO;
+import cvut.fel.cz.core.model.enums.RequestStatus;
+import cvut.fel.cz.core.model.enums.RequestType;
+import java.util.List;
+
+public class RequestServiceImpl implements RequestService {
+
+    @Override
+    public RequestDTO sendRequest(Long senderId, Long eventId, RequestType type) {
+        return null;
+    }
+
+    @Override
+    public RequestDTO updateRequestStatus(Long requestId, RequestStatus status) {
+        return null;
+    }
+
+    @Override
+    public List<RequestDTO> getUserRequests(Long userId) {
+        return null;
+    }
+
+    @Override
+    public List<RequestDTO> getEventRequests(Long eventId) {
+        return null;
+    }
+
+}

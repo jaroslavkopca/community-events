@@ -1,6 +1,7 @@
 package cvut.fel.cz.core.model;
 
 import cvut.fel.cz.core.model.enums.UserRole;
+import cvut.fel.cz.core.model.enums.UserStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.EnumType;
@@ -38,6 +39,9 @@ public abstract class AbstractUser {
 
     @Enumerated(EnumType.STRING)
     private UserRole role;
+
+    @Enumerated(EnumType.STRING)
+    private UserStatus status;
 
     @Embedded
     private NotificationSettings notificationSettings;
