@@ -4,10 +4,10 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class MapServiceApplication {
+public class LocationServiceApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(MapServiceApplication.class, args);
+        SpringApplication.run(LocationServiceApplication.class, args);
     }
 
 }
