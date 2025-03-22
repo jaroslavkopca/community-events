@@ -4,7 +4,9 @@ import cvut.fel.cz.core.DTO.RequestDTO;
 import cvut.fel.cz.core.model.enums.RequestStatus;
 import cvut.fel.cz.core.model.enums.RequestType;
 import java.util.List;
+import org.springframework.stereotype.Service;
 
+@Service
 public class RequestServiceImpl implements RequestService {
 
     @Override

@@ -4,8 +4,12 @@ import cvut.fel.cz.core.DTO.EventDTO;
 import cvut.fel.cz.core.service.EventService;
 import jakarta.annotation.Resource;
 import java.util.List;
+import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -34,9 +38,26 @@ public class EventController {
     }
 
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<EventDTO>> getAllEvents() {
         return ResponseEntity.ok(eventService.getAllEvents());
     }
+
+    @GetMapping("/me")
+    public ResponseEntity<?> debugAuthentication() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+
+        System.out.println("Authenticated user: " + auth.getName());
+        System.out.println("Authorities: " + auth.getAuthorities());
+
+        return ResponseEntity.ok(Map.of(
+                "user", auth.getName(),
+                "roles", auth.getAuthorities()
+        ));
+    }
+
+
+
 
     @PutMapping
     public ResponseEntity<Void> updateEvent(@RequestBody EventDTO eventDTO) {
