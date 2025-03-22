@@ -1,0 +1,4 @@
+cvut\fel\cz\chat\model\Chat.class
+cvut\fel\cz\chat\model\PrivateChat.class
+cvut\fel\cz\chat\model\GroupChat.class
+cvut\fel\cz\chat\ChatServiceApplication.class

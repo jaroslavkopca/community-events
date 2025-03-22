@@ -1,0 +1,16 @@
+cvut\fel\cz\core\model\ContactList.class
+cvut\fel\cz\core\model\Location.class
+cvut\fel\cz\core\model\Event.class
+cvut\fel\cz\core\model\enums\EventVisibility.class
+cvut\fel\cz\core\model\enums\UserStatus.class
+cvut\fel\cz\core\model\EventCategory.class
+cvut\fel\cz\core\model\AbstractUser.class
+cvut\fel\cz\core\model\enums\RequestStatus.class
+cvut\fel\cz\core\model\enums\RequestType.class
+cvut\fel\cz\core\model\enums\UserRole.class
+cvut\fel\cz\core\model\Request.class
+cvut\fel\cz\core\model\enums\EventStatus.class
+cvut\fel\cz\core\model\User.class
+cvut\fel\cz\core\model\Address.class
+cvut\fel\cz\core\CoreApplication.class
+cvut\fel\cz\core\model\NotificationSettings.class
