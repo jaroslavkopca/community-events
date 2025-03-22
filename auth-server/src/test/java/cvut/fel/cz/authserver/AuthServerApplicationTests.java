@@ -1,10 +1,10 @@
-package cvut.fel.cz.app;
+package cvut.fel.cz.authserver;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class ComunnityEventsAppApplicationTests {
+class AuthServerApplicationTests {
 
     @Test
     void contextLoads() {
