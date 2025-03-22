@@ -1,13 +1,13 @@
-package cvut.fel.cz.community.events.app;
+package cvut.fel.cz.gateway;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class ComunnityEventsAppApplication {
+public class GatewayApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(ComunnityEventsAppApplication.class, args);
+        SpringApplication.run(GatewayApplication.class, args);
     }
 
 }
