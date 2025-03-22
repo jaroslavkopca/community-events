@@ -84,13 +84,21 @@ public class SecurityConfig {
 
     @Bean
     public UserDetailsService userDetailsService(PasswordEncoder encoder) {
-        UserDetails userDetails = User.builder()
-                .username("user")
-                .password(encoder.encode("password"))
-                .roles("USER")
-                .build();
+        List<UserDetails> users = List.of(
+            User.builder()
+                    .username("user")
+                    .password(encoder.encode("password"))
+                    .roles("USER")
+                    .build(),
 
-        return new InMemoryUserDetailsManager(userDetails);
+            User.builder()
+                    .username("admin")
+                    .password(encoder.encode("admin"))
+                    .roles("ADMIN")
+                    .build()
+        );
+
+        return new InMemoryUserDetailsManager(users);
     }
 
     @Bean
