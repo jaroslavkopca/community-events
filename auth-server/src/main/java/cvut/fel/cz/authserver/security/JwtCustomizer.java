@@ -22,6 +22,7 @@ public class JwtCustomizer implements OAuth2TokenCustomizer<JwtEncodingContext> 
                         .map(GrantedAuthority::getAuthority)
                         .collect(Collectors.toList()));
             }
+            context.getClaims().claim("scope", context.getAuthorizedScopes());
         }
     }
 

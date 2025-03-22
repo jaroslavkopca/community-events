@@ -1,6 +1,7 @@
 package cz.cvut.fel.infrastructure.http;
 
 import cz.cvut.fel.infrastructure.auth.InternalTokenProvider;
+import jakarta.annotation.Resource;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -12,13 +13,10 @@ import org.springframework.web.client.RestTemplate;
 @Component
 public class RestClientFactory {
 
-    private final InternalTokenProvider tokenProvider;
-    private final RestTemplate restTemplate;
-
-    public RestClientFactory(InternalTokenProvider tokenProvider, RestTemplate restTemplate) {
-        this.tokenProvider = tokenProvider;
-        this.restTemplate = restTemplate;
-    }
+    @Resource
+    private InternalTokenProvider tokenProvider;
+    @Resource
+    private RestTemplate restTemplate;
 
     public <T> ResponseEntity<T> get(String url, Class<T> responseType) {
         HttpHeaders headers = createHeaders();

@@ -24,7 +24,7 @@ spring:
         - id: location-service
           uri: http://localhost:8083
           predicates:
-            - Path=/api/map/**
+            - Path=/api/location/**
           filters:
             - StripPrefix=2
 
@@ -40,3 +40,10 @@ spring:
       resourceserver:
         jwt:
           issuer-uri: http://localhost:8090  # your auth-server
+
+internal:
+  auth:
+    client-id: gateway-service
+    client-secret: gateway
+    token-uri: http://auth-server/oauth2/token
+

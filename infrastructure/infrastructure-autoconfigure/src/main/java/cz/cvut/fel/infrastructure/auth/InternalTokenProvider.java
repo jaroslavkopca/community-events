@@ -1,5 +1,6 @@
 package cz.cvut.fel.infrastructure.auth;
 
+import jakarta.annotation.Resource;
 import java.time.Instant;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
@@ -15,7 +16,8 @@ import org.springframework.web.client.RestTemplate;
 @Component
 public class InternalTokenProvider {
 
-    private final RestTemplate restTemplate;
+    @Resource
+    private RestTemplate restTemplate;
 
     @Value("${internal.auth.client-id}")
     private String clientId;
@@ -28,10 +30,6 @@ public class InternalTokenProvider {
 
     private String cachedToken;
     private Instant expiresAt;
-
-    public InternalTokenProvider(RestTemplate restTemplate) {
-        this.restTemplate = restTemplate;
-    }
 
     public synchronized String getAccessToken() {
         if (cachedToken == null || Instant.now().isAfter(expiresAt)) {
