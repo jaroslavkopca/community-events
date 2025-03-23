@@ -1,7 +1,7 @@
 package cvut.fel.cz.core.mapper;
 
-import cvut.fel.cz.core.DTO.EventDTO;
 import cvut.fel.cz.core.model.Event;
+import cz.cvut.fel.infrastructure.dto.model.EventDTO;
 import jakarta.annotation.Resource;
 import java.util.List;
 import java.util.stream.Collectors;

@@ -1,7 +1,7 @@
 package cvut.fel.cz.core.mapper;
 
-import cvut.fel.cz.core.DTO.RequestDTO;
 import cvut.fel.cz.core.model.Request;
+import cz.cvut.fel.infrastructure.dto.model.RequestDTO;
 import java.util.List;
 
 public class RequestMapper extends GenericMapper<Request, RequestDTO>{

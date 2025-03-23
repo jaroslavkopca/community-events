@@ -1,7 +1,7 @@
 package cvut.fel.cz.core.mapper;
 
-import cvut.fel.cz.core.DTO.UserDTO;
 import cvut.fel.cz.core.model.User;
+import cz.cvut.fel.infrastructure.dto.model.UserDTO;
 import java.util.List;
 import org.springframework.stereotype.Component;
 

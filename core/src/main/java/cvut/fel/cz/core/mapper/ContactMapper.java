@@ -1,7 +1,7 @@
 package cvut.fel.cz.core.mapper;
 
-import cvut.fel.cz.core.DTO.ContactDTO;
 import cvut.fel.cz.core.model.Contact;
+import cz.cvut.fel.infrastructure.dto.model.ContactDTO;
 import java.util.List;
 
 public class ContactMapper extends GenericMapper<Contact, ContactDTO> {

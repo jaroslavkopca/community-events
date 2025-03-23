@@ -1,9 +1,9 @@
 package cvut.fel.cz.core.controller;
 
-import cvut.fel.cz.core.DTO.UserDTO;
-import cvut.fel.cz.core.DTO.request.LoginRequestDTO;
 import cvut.fel.cz.core.security.AuthTokenClient;
 import cvut.fel.cz.core.service.UserService;
+import cz.cvut.fel.infrastructure.dto.model.UserDTO;
+import cz.cvut.fel.infrastructure.dto.request.LoginRequestDTO;
 import jakarta.annotation.Resource;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -29,7 +29,6 @@ public class AuthController {
 
         return ResponseEntity.ok(user);
     }
-
 
 }
 

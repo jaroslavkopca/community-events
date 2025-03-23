@@ -1,6 +1,6 @@
 package cvut.fel.cz.core.service;
 
-import cvut.fel.cz.core.DTO.EventDTO;
+import cz.cvut.fel.infrastructure.dto.model.EventDTO;
 import java.util.List;
 
 public interface EventService {
