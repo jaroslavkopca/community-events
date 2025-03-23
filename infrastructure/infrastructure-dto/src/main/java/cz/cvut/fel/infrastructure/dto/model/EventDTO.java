@@ -1,7 +1,5 @@
-package cvut.fel.cz.core.DTO;
+package cz.cvut.fel.infrastructure.dto.model;
 
-import cvut.fel.cz.core.model.enums.EventStatus;
-import cvut.fel.cz.core.model.enums.EventVisibility;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -18,7 +16,7 @@ public class EventDTO {
     private Long organizerId;
     private List<Long> participantIds;
     private Long eventCategoryId;
-    private EventStatus eventStatus;
-    private EventVisibility eventVisibility;
+    private String eventStatus;
+    private String eventVisibility;
 
 }
