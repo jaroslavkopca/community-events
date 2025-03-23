@@ -2,10 +2,11 @@ package cvut.fel.cz.core.controller;
 
 import cvut.fel.cz.core.service.EventService;
 import cz.cvut.fel.infrastructure.dto.model.EventDTO;
+import cz.cvut.fel.infrastructure.request.http.RestClientFactory;
+import cz.cvut.fel.infrastructure.request.response.ServiceResponse;
 import jakarta.annotation.Resource;
 import java.util.List;
 import java.util.Map;
-import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -64,10 +65,9 @@ public class EventController {
     public ResponseEntity<?> debugLocationService() {
         String url = "http://localhost:8085/api/location/test";
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        ServiceResponse<String> response = restClientFactory.get(url, ParameterizedTypeReference.forType(String.class));
+        ServiceResponse<String> response = restClientFactory.get(url, String.class);
 
         return ResponseEntity.ok(Map.of(
-                "status", response.getStatusCode(),
                 "body", response.getData()
         ));
     }
