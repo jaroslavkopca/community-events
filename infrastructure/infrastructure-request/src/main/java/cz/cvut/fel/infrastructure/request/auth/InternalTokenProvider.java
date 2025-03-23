@@ -1,8 +1,9 @@
-package cz.cvut.fel.infrastructure.auth;
+package cz.cvut.fel.infrastructure.request.auth;
 
 import jakarta.annotation.Resource;
 import java.time.Instant;
 import java.util.Map;
+import lombok.Getter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -19,6 +20,7 @@ public class InternalTokenProvider {
     @Resource
     private RestTemplate restTemplate;
 
+    @Getter
     @Value("${internal.auth.client-id}")
     private String clientId;
 

@@ -2,6 +2,8 @@ package cvut.fel.cz.core.controller;
 
 import cvut.fel.cz.core.service.UserService;
 import cz.cvut.fel.infrastructure.dto.model.UserDTO;
+import cz.cvut.fel.infrastructure.request.response.RequestHandler;
+import cz.cvut.fel.infrastructure.request.response.ServiceResponse;
 import jakarta.annotation.Resource;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -22,6 +24,8 @@ public class UserController {
 
     @Resource
     private UserService userService;
+    @Resource
+    private RequestHandler requestHandler;
 
     @PostMapping("/register")
     public ResponseEntity<UserDTO> registerUser(@RequestBody UserDTO userDTO) {
@@ -42,10 +46,11 @@ public class UserController {
     }
 
     @GetMapping("/roles")
-    public ResponseEntity<List<String>> getRoles(@RequestParam String username) {
-        UserDTO user = userService.findByUsername(username);
-        return ResponseEntity.ok(List.of(user.getRole().toString()));
+    public ServiceResponse<List<String>> getRoles(@RequestParam String username) {
+        return requestHandler.handle("FETCH_USER_ROLES", () -> {
+            UserDTO user = userService.findByUsername(username);
+            return List.of(user.getRole().toString());
+        });
     }
-
 
 }

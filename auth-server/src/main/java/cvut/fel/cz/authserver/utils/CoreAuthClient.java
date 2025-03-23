@@ -1,12 +1,11 @@
 package cvut.fel.cz.authserver.utils;
 
 import cvut.fel.cz.authserver.model.LoginRequest;
-import cz.cvut.fel.infrastructure.http.RestClientFactory;
+import cz.cvut.fel.infrastructure.dto.model.UserDTO;
+import cz.cvut.fel.infrastructure.request.http.RestClientFactory;
+import cz.cvut.fel.infrastructure.request.response.ServiceResponse;
 import jakarta.annotation.Resource;
 import java.util.List;
-import java.util.Map;
-import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -20,8 +19,9 @@ public class CoreAuthClient {
             LoginRequest request = new LoginRequest(username, password);
 
             // If the core service returns a token or 200, we treat it as success
-            ResponseEntity<Map> response = restClient.post("http://localhost:8085/api/core/auth/login", request, Map.class);
-            return response.getStatusCode().is2xxSuccessful();
+            ServiceResponse<UserDTO> response = restClient.post("http://localhost:8085/api/core/auth/login", request, UserDTO.class);
+            System.out.println(response);
+            return true;
 
         } catch (Exception ex) {
             return false; // Or log the failure
@@ -30,13 +30,14 @@ public class CoreAuthClient {
 
     public List<String> fetchRolesForUser(String username) {
         try {
-            ResponseEntity<List<String>> response = restClient.get(
+            ServiceResponse<List<String>> response = restClient.getList(
                     "http://localhost:8085/api/core/users/roles?username=" + username,
-                    new ParameterizedTypeReference<>() {}
+                    String.class
             );
-            return response.getBody();
+            System.out.println(response);
+            return response.getData();
         } catch (Exception e) {
-            return List.of(); // fallback
+            return List.of();
         }
     }
 }
