@@ -1,8 +1,7 @@
 package cvut.fel.cz.core.controller;
 
-import cvut.fel.cz.core.DTO.EventDTO;
 import cvut.fel.cz.core.service.EventService;
-import cz.cvut.fel.infrastructure.http.RestClientFactory;
+import cz.cvut.fel.infrastructure.dto.model.EventDTO;
 import jakarta.annotation.Resource;
 import java.util.List;
 import java.util.Map;
@@ -65,11 +64,11 @@ public class EventController {
     public ResponseEntity<?> debugLocationService() {
         String url = "http://localhost:8085/api/location/test";
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        ResponseEntity<String> response = restClientFactory.get(url, ParameterizedTypeReference.forType(String.class));
+        ServiceResponse<String> response = restClientFactory.get(url, ParameterizedTypeReference.forType(String.class));
 
         return ResponseEntity.ok(Map.of(
                 "status", response.getStatusCode(),
-                "body", response.getBody()
+                "body", response.getData()
         ));
     }
 

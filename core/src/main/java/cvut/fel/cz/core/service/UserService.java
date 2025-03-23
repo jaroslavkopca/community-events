@@ -1,7 +1,7 @@
 package cvut.fel.cz.core.service;
 
-import cvut.fel.cz.core.DTO.UserDTO;
-import cvut.fel.cz.core.DTO.request.LoginRequestDTO;
+import cz.cvut.fel.infrastructure.dto.model.UserDTO;
+import cz.cvut.fel.infrastructure.dto.request.LoginRequestDTO;
 
 public interface UserService {
 

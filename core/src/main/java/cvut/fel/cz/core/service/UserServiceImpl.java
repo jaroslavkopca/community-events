@@ -1,13 +1,13 @@
 package cvut.fel.cz.core.service;
 
-import cvut.fel.cz.core.DTO.UserDTO;
-import cvut.fel.cz.core.DTO.request.LoginRequestDTO;
 import cvut.fel.cz.core.mapper.UserMapper;
 import cvut.fel.cz.core.model.NotificationSettings;
 import cvut.fel.cz.core.model.User;
 import cvut.fel.cz.core.model.enums.UserRole;
 import cvut.fel.cz.core.model.enums.UserStatus;
 import cvut.fel.cz.core.repository.UserRepository;
+import cz.cvut.fel.infrastructure.dto.model.UserDTO;
+import cz.cvut.fel.infrastructure.dto.request.LoginRequestDTO;
 import jakarta.annotation.Resource;
 import java.util.Optional;
 import org.springframework.dao.DuplicateKeyException;

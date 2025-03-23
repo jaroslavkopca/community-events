@@ -1,8 +1,8 @@
 package cvut.fel.cz.core.service;
 
-import cvut.fel.cz.core.DTO.RequestDTO;
 import cvut.fel.cz.core.model.enums.RequestStatus;
 import cvut.fel.cz.core.model.enums.RequestType;
+import cz.cvut.fel.infrastructure.dto.model.RequestDTO;
 import java.util.List;
 
 public interface RequestService {

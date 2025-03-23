@@ -1,9 +1,9 @@
 package cvut.fel.cz.core.controller;
 
-import cvut.fel.cz.core.DTO.RequestDTO;
 import cvut.fel.cz.core.model.enums.RequestStatus;
 import cvut.fel.cz.core.model.enums.RequestType;
 import cvut.fel.cz.core.service.RequestService;
+import cz.cvut.fel.infrastructure.dto.model.RequestDTO;
 import jakarta.annotation.Resource;
 import java.util.List;
 import org.springframework.http.ResponseEntity;

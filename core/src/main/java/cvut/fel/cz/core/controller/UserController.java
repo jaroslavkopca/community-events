@@ -1,7 +1,7 @@
 package cvut.fel.cz.core.controller;
 
-import cvut.fel.cz.core.DTO.UserDTO;
 import cvut.fel.cz.core.service.UserService;
+import cz.cvut.fel.infrastructure.dto.model.UserDTO;
 import jakarta.annotation.Resource;
 import java.util.List;
 import org.springframework.http.HttpStatus;
