@@ -35,6 +35,13 @@ spring:
           filters:
             - StripPrefix=2
 
+        - id: auth-server
+          uri: http://localhost:8090
+          predicates:
+            - Path=/auth-server/**
+          filters:
+            - StripPrefix=1
+
   security:
     oauth2:
       resourceserver:

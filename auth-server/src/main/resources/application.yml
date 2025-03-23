@@ -1,2 +1,8 @@
 server:
   port: 8090
+
+internal:
+  auth:
+    client-id: auth-server
+    client-secret: auth-server-secret
+    token-uri: http://localhost:8090/oauth2/token
