@@ -6,6 +6,7 @@ import cz.cvut.fel.infrastructure.http.RestClientFactory;
 import jakarta.annotation.Resource;
 import java.util.List;
 import java.util.Map;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -42,7 +43,7 @@ public class EventController {
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('USER')")
     public ResponseEntity<List<EventDTO>> getAllEvents() {
         return ResponseEntity.ok(eventService.getAllEvents());
     }
@@ -64,7 +65,7 @@ public class EventController {
     public ResponseEntity<?> debugLocationService() {
         String url = "http://localhost:8085/api/location/test";
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        ResponseEntity<String> response = restClientFactory.get(url, String.class);
+        ResponseEntity<String> response = restClientFactory.get(url, ParameterizedTypeReference.forType(String.class));
 
         return ResponseEntity.ok(Map.of(
                 "status", response.getStatusCode(),

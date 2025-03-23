@@ -20,7 +20,7 @@ public class JwtAuthenticationConverterConfig {
 
                 var roleConverter = new JwtGrantedAuthoritiesConverter();
                 roleConverter.setAuthoritiesClaimName("roles");
-                roleConverter.setAuthorityPrefix("");
+                roleConverter.setAuthorityPrefix("ROLE_");
 
                 var scopeAuth = scopeConverter.convert(jwt);
                 var roleAuth = roleConverter.convert(jwt);
