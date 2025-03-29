@@ -41,6 +41,23 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.springframework.security.web.util.matcher.MediaTypeRequestMatcher;
 
+/**
+ * Configures the security settings and OAuth2 Authorization Server for the auth-server.
+ *
+ * <p>This configuration sets up two security filter chains:
+ * <ul>
+ *     <li><strong>Authorization Server filter chain</strong> – Handles OAuth2 and OpenID Connect endpoints.</li>
+ *     <li><strong>Login endpoint filter chain</strong> – Permits access to the custom login endpoint.</li>
+ * </ul>
+ * </p>
+ *
+ * <p>The authorization server issues JWT tokens and supports both user-based and client credentials grant types.
+ * User authentication is handled externally via the core-service.</p>
+ *
+ * <p>Client applications (e.g., core-service, chat-service) are registered in-memory for token exchange.</p>
+ *
+ * @see org.springframework.security.oauth2.server.authorization.config.annotation.web.configuration.OAuth2AuthorizationServerConfiguration
+ */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {

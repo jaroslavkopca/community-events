@@ -7,6 +7,12 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/**
+ * Standard response wrapper for internal service communication.
+ * Contains data, status metadata, and optional service messages.
+ *
+ * @param <T> type of response data
+ */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor(staticName = "of")

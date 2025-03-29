@@ -6,8 +6,18 @@ import java.lang.reflect.Type;
 import java.util.List;
 import org.springframework.core.ParameterizedTypeReference;
 
+/**
+ * Utility to create {@link ParameterizedTypeReference} instances for generic
+ * response types like ServiceResponse<T> and ServiceResponse<List<T>>.
+ */
 public class TypeReferenceUtils {
 
+    /**
+     * Return a type reference for a single response object.
+     *
+     * @param innerClass class of the inner data type
+     * @return typed reference for deserialization
+     */
     public static <T> ParameterizedTypeReference<ServiceResponse<T>> serviceResponseType(Class<T> innerClass) {
         return new ParameterizedTypeReference<>() {
             @Override
@@ -32,6 +42,12 @@ public class TypeReferenceUtils {
         };
     }
 
+    /**
+     * Return a type reference for a list of response objects.
+     *
+     * @param clazz class of the list's elements
+     * @return typed reference for deserialization
+     */
     public static <T> ParameterizedTypeReference<ServiceResponse<List<T>>> serviceListResponseType(Class<T> clazz) {
         return new ParameterizedTypeReference<>() {
             @Override
@@ -72,6 +88,5 @@ public class TypeReferenceUtils {
             }
         };
     }
-
 
 }

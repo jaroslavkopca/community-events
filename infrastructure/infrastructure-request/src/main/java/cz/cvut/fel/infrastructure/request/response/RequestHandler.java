@@ -10,6 +10,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
 import org.springframework.stereotype.Component;
 
+/**
+ * Wrap service logic in a consistent {@link ServiceResponse} format with automatic error handling,
+ * logging, and trace ID injection.
+ */
 @Slf4j
 @Component
 public class RequestHandler {
@@ -20,6 +24,13 @@ public class RequestHandler {
     private static final String TRACE_ID_KEY = "traceId";
     private static final boolean INCLUDE_STACKTRACE = true;
 
+    /**
+     * Execute synchronous logic wrapped in a standard response.
+     *
+     * @param mainCode identifier for the logic (used for tracing/logging)
+     * @param logic supplier of the logic to execute
+     * @return a success or error {@link ServiceResponse}
+     */
     public <T> ServiceResponse<T> handle(String mainCode, Supplier<T> logic) {
         String traceId = getOrCreateTraceId();
         String sender = tokenProvider.getClientId();
@@ -65,6 +76,13 @@ public class RequestHandler {
         }
     }
 
+    /**
+     * Execute logic asynchronously with response wrapping.
+     *
+     * @param mainCode identifier for the logic
+     * @param logic supplier to be run in a background thread
+     * @return future holding a {@link ServiceResponse}
+     */
     public <T> CompletableFuture<ServiceResponse<T>> handleAsync(String mainCode, Supplier<T> logic) {
         return CompletableFuture.supplyAsync(() -> handle(mainCode, logic));
     }

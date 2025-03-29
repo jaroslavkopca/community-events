@@ -18,6 +18,20 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * Exposes a custom login endpoint for username/password authentication using core-service validation.
+ *
+ * <p>This controller delegates authentication to the core-service via REST, and issues a signed JWT
+ * for valid credentials. The JWT includes username and role claims and is valid for one hour.</p>
+ *
+ * <p>This login is used primarily for first-party web clients and follows a simplified token grant flow,
+ * separate from standard OAuth2 login endpoints.</p>
+ *
+ * <p>If authentication fails, the response returns a 401 with an error message.</p>
+ *
+ * @see cvut.fel.cz.authserver.utils.CoreAuthClient
+ * @see org.springframework.security.oauth2.jwt.JwtEncoder
+ */
 @RestController
 @RequestMapping("/login")
 public class LoginController {

@@ -14,6 +14,10 @@ import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
 
+/**
+ * Fetche and cache internal access tokens for inter-service communication
+ * using the client_credentials grant type.
+ */
 @Component
 public class InternalTokenProvider {
 
@@ -33,6 +37,11 @@ public class InternalTokenProvider {
     private String cachedToken;
     private Instant expiresAt;
 
+    /**
+     * Return a cached token or fetch a new one if expired.
+     *
+     * @return bearer token as String
+     */
     public synchronized String getAccessToken() {
         if (cachedToken == null || Instant.now().isAfter(expiresAt)) {
             refreshToken();
@@ -40,6 +49,9 @@ public class InternalTokenProvider {
         return cachedToken;
     }
 
+    /**
+     * Fetch a fresh access token from the Auth Server using client credentials.
+     */
     private void refreshToken() {
         HttpHeaders headers = new HttpHeaders();
         headers.setBasicAuth(clientId, clientSecret);

@@ -13,11 +13,22 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.reactive.CorsConfigurationSource;
 import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource;
 
+/**
+ * Auto-configure security settings for reactive (WebFlux-based) applications.
+ */
 @AutoConfiguration
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.REACTIVE)
 @EnableWebFluxSecurity
 public class WebFluxSecurityConfig {
 
+    /**
+     * Create a security filter chain for reactive applications.
+     * Permit `/api/core/auth/login` and secure all other routes with JWT validation.
+     *
+     * @param http Spring's reactive HTTP security builder
+     * @return the security filter chain
+     * @throws Exception if configuration fails
+     */
     @Bean
     @ConditionalOnMissingBean
     public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity http) {
@@ -34,6 +45,12 @@ public class WebFluxSecurityConfig {
         return http.build();
     }
 
+    /**
+     * Configure a CORS policy to allow frontend access during development.
+     * Allow credentials and common HTTP methods from frontend.
+     *
+     * @return the reactive CORS configuration source
+     */
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
