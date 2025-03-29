@@ -1,19 +1,38 @@
 <template>
-  <div class="login-container">
-    <h2>Login</h2>
-    <form @submit.prevent="submitLogin">
-      <input v-model="username" placeholder="Username" required />
-      <input v-model="password" type="password" placeholder="Password" required />
-      <button type="submit">Login</button>
-      <p v-if="error" class="error">{{ error }}</p>
-    </form>
+  <div class="auth-page">
+    <div class="auth-box">
+      <h2 class="auth-title">Login</h2>
+      <form @submit.prevent="submitLogin">
+        <TextInput
+            label="Username"
+            id="username"
+            placeholder="Enter your username"
+            v-model="username"
+        />
+        <TextInput
+            label="Password"
+            id="password"
+            type="password"
+            placeholder="Enter your password"
+            v-model="password"
+        />
+        <FormButton>Login</FormButton>
+        <p v-if="error" class="auth-error">{{ error }}</p>
+      </form>
+      <p class="auth-link">
+        Don't have an account?
+        <router-link to="/register">Register</router-link>
+      </p>
+    </div>
   </div>
 </template>
 
 <script setup>
 import {ref} from 'vue'
-import {useAuthStore} from '../store/auth'
+import {useAuthStore} from '@/store/auth'
 import {useRouter} from 'vue-router'
+import TextInput from '@/components/inputs/TextInput.vue'
+import FormButton from '@/components/buttons/FormButton.vue'
 
 const username = ref('')
 const password = ref('')
@@ -31,21 +50,5 @@ const submitLogin = async () => {
 }
 </script>
 
-<style scoped>
-.login-container {
-  max-width: 400px;
-  margin: 100px auto;
-  text-align: center;
-}
-input {
-  display: block;
-  width: 100%;
-  margin: 10px 0;
-}
-button {
-  padding: 10px 20px;
-}
-.error {
-  color: red;
-}
-</style>
+<style scoped src="@/assets/styles/auth.css"></style>r
+

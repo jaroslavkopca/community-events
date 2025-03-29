@@ -1,28 +1,37 @@
 <template>
-  <div class="home">
-    <h1>Welcome, {{ username }}</h1>
-    <button @click="logout">Logout</button>
+  <div class="home-page">
+    <TopBar />
+
+    <main class="home-main">
+      <div class="map-placeholder">Map will go here</div>
+    </main>
+
+    <BottomNav />
   </div>
 </template>
 
 <script setup>
-import {useAuthStore} from '../store/auth'
-import {useRouter} from 'vue-router'
-
-const auth = useAuthStore()
-const router = useRouter()
-
-const username = auth.username
-
-const logout = () => {
-  auth.logout()
-  router.push('/login')
-}
+import TopBar from '../components/layout/TopBar.vue'
+import BottomNav from '../components/layout/BottomNav.vue'
 </script>
 
 <style scoped>
-.home {
-  text-align: center;
-  margin-top: 100px;
+.home-page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.home-main {
+  flex: 1;
+  background: #fefefe;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.map-placeholder {
+  font-size: 16px;
+  color: #999;
 }
 </style>
