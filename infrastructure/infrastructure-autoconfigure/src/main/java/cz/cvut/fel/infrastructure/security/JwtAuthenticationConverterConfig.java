@@ -7,6 +7,10 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 
+/**
+ * Define a custom {@link JwtAuthenticationConverter} that extracts authorities
+ * from both `roles` and `scope` claims.
+ */
 @Configuration
 public class JwtAuthenticationConverterConfig {
 

@@ -15,13 +15,14 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 
 @Component
-public class RestClientFactory {
+public class RestClientFactory implements RestClient {
 
     @Resource
     private InternalTokenProvider tokenProvider;
     @Resource
     private RestTemplate restTemplate;
 
+    @Override
     public <T> ServiceResponse<T> get(String url, Class<T> responseClass) {
         HttpEntity<Void> entity = new HttpEntity<>(createHeaders());
         ParameterizedTypeReference<ServiceResponse<T>> type = TypeReferenceUtils.serviceResponseType(responseClass);
@@ -29,6 +30,7 @@ public class RestClientFactory {
         return injectSender(response);
     }
 
+    @Override
     public <T> ServiceResponse<List<T>> getList(String url, Class<T> elementType) {
         HttpEntity<Void> entity = new HttpEntity<>(createHeaders());
         ParameterizedTypeReference<ServiceResponse<List<T>>> type =
@@ -38,6 +40,7 @@ public class RestClientFactory {
         return injectSender(response);
     }
 
+    @Override
     public <T> ServiceResponse<T> post(String url, Object body, Class<T> responseClass) {
         HttpEntity<Object> entity = new HttpEntity<>(body, createHeaders());
         ParameterizedTypeReference<ServiceResponse<T>> type = TypeReferenceUtils.serviceResponseType(responseClass);
@@ -45,6 +48,7 @@ public class RestClientFactory {
         return injectSender(response);
     }
 
+    @Override
     public <T> ServiceResponse<T> put(String url, Object body, Class<T> responseClass) {
         HttpEntity<Object> entity = new HttpEntity<>(body, createHeaders());
         ParameterizedTypeReference<ServiceResponse<T>> type = TypeReferenceUtils.serviceResponseType(responseClass);
@@ -52,6 +56,7 @@ public class RestClientFactory {
         return injectSender(response);
     }
 
+    @Override
     public void delete(String url) {
         HttpEntity<Void> entity = new HttpEntity<>(createHeaders());
         restTemplate.exchange(url, HttpMethod.DELETE, entity, Void.class);
@@ -72,4 +77,5 @@ public class RestClientFactory {
         }
         return body;
     }
+
 }

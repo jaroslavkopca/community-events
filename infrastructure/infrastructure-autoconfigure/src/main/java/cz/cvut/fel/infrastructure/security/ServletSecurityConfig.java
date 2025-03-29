@@ -12,6 +12,9 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.web.SecurityFilterChain;
 
+/**
+ * Auto-configure security settings for traditional Servlet-based applications.
+ */
 @Configuration
 @ConditionalOnWebApplication(type = SERVLET)
 @EnableWebSecurity
@@ -21,6 +24,15 @@ public class ServletSecurityConfig {
     @Resource
     private JwtAuthenticationConverter jwtAuthenticationConverter;
 
+    /**
+     * Create a servlet-based security filter chain using JWT tokens.
+     * Permit `/auth/login` and secure all other routes.
+     * Delegate authority conversion to the injected {@link JwtAuthenticationConverter}.
+     *
+     * @param http Spring Security HTTP builder
+     * @return the configured filter chain
+     * @throws Exception if configuration fails
+     */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http

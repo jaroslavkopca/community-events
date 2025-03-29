@@ -8,6 +8,18 @@ import jakarta.annotation.Resource;
 import java.util.List;
 import org.springframework.stereotype.Component;
 
+/**
+ * Handles remote authentication and role lookup by communicating with the core-service over HTTP.
+ *
+ * <p>This utility wraps HTTP calls to the core-service endpoints responsible for:
+ * <ul>
+ *     <li>Validating username and password combinations</li>
+ *     <li>Fetching role assignments for a given user</li>
+ * </ul>
+ * </p>
+ *
+ * <p>This client decouples the auth-server from user management logic, which lives in the core-service.</p>
+ */
 @Component
 public class CoreAuthClient {
 
