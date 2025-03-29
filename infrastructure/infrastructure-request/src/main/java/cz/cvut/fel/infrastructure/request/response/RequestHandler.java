@@ -87,6 +87,18 @@ public class RequestHandler {
         return CompletableFuture.supplyAsync(() -> handle(mainCode, logic));
     }
 
+    /**
+     * Return a standard 202 Accepted response.
+     */
+    public <T> ServiceResponse<T> accepted() {
+        String traceId = getOrCreateTraceId();
+        String sender = tokenProvider.getClientId();
+
+        ServiceResponse<T> response = ServiceResponse.<T>ok(null, null, sender);
+        response.addMessage(ServiceMessage.of("ACCEPTED", "Request accepted and is being processed", MessageType.INFO));
+        return response;
+    }
+
     private String getOrCreateTraceId() {
         String traceId = MDC.get(TRACE_ID_KEY);
         if (traceId == null) {

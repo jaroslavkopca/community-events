@@ -21,12 +21,14 @@ public class RestClientFactory implements RestClient {
     private InternalTokenProvider tokenProvider;
     @Resource
     private RestTemplate restTemplate;
+    
+    private final String gatewayUrl = "http://localhost:8085";
 
     @Override
     public <T> ServiceResponse<T> get(String url, Class<T> responseClass) {
         HttpEntity<Void> entity = new HttpEntity<>(createHeaders());
         ParameterizedTypeReference<ServiceResponse<T>> type = TypeReferenceUtils.serviceResponseType(responseClass);
-        ResponseEntity<ServiceResponse<T>> response = restTemplate.exchange(url, HttpMethod.GET, entity, type);
+        ResponseEntity<ServiceResponse<T>> response = restTemplate.exchange(gatewayUrl + url, HttpMethod.GET, entity, type);
         return injectSender(response);
     }
 
@@ -36,7 +38,7 @@ public class RestClientFactory implements RestClient {
         ParameterizedTypeReference<ServiceResponse<List<T>>> type =
                 TypeReferenceUtils.serviceListResponseType(elementType);
         ResponseEntity<ServiceResponse<List<T>>> response =
-                restTemplate.exchange(url, HttpMethod.GET, entity, type);
+                restTemplate.exchange(gatewayUrl + url, HttpMethod.GET, entity, type);
         return injectSender(response);
     }
 
@@ -44,7 +46,7 @@ public class RestClientFactory implements RestClient {
     public <T> ServiceResponse<T> post(String url, Object body, Class<T> responseClass) {
         HttpEntity<Object> entity = new HttpEntity<>(body, createHeaders());
         ParameterizedTypeReference<ServiceResponse<T>> type = TypeReferenceUtils.serviceResponseType(responseClass);
-        ResponseEntity<ServiceResponse<T>> response = restTemplate.exchange(url, HttpMethod.POST, entity, type);
+        ResponseEntity<ServiceResponse<T>> response = restTemplate.exchange(gatewayUrl + url, HttpMethod.POST, entity, type);
         return injectSender(response);
     }
 
@@ -52,14 +54,14 @@ public class RestClientFactory implements RestClient {
     public <T> ServiceResponse<T> put(String url, Object body, Class<T> responseClass) {
         HttpEntity<Object> entity = new HttpEntity<>(body, createHeaders());
         ParameterizedTypeReference<ServiceResponse<T>> type = TypeReferenceUtils.serviceResponseType(responseClass);
-        ResponseEntity<ServiceResponse<T>> response = restTemplate.exchange(url, HttpMethod.PUT, entity, type);
+        ResponseEntity<ServiceResponse<T>> response = restTemplate.exchange(gatewayUrl + url, HttpMethod.PUT, entity, type);
         return injectSender(response);
     }
 
     @Override
     public void delete(String url) {
         HttpEntity<Void> entity = new HttpEntity<>(createHeaders());
-        restTemplate.exchange(url, HttpMethod.DELETE, entity, Void.class);
+        restTemplate.exchange(gatewayUrl + url, HttpMethod.DELETE, entity, Void.class);
     }
 
     private HttpHeaders createHeaders() {

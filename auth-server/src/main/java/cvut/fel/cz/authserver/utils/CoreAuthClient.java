@@ -31,7 +31,7 @@ public class CoreAuthClient {
             LoginRequest request = new LoginRequest(username, password);
 
             // If the core service returns a token or 200, we treat it as success
-            ServiceResponse<UserDTO> response = restClient.post("http://localhost:8085/api/core/auth/login", request, UserDTO.class);
+            ServiceResponse<UserDTO> response = restClient.post("/api/core/auth/login", request, UserDTO.class);
             System.out.println(response);
             return true;
 
@@ -43,7 +43,7 @@ public class CoreAuthClient {
     public List<String> fetchRolesForUser(String username) {
         try {
             ServiceResponse<List<String>> response = restClient.getList(
-                    "http://localhost:8085/api/core/users/roles?username=" + username,
+                    "/api/core/users/roles?username=" + username,
                     String.class
             );
             System.out.println(response);
