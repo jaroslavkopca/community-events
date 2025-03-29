@@ -1,0 +1,84 @@
+@import './base.css';
+
+/* App Container */
+#app {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0;
+}
+
+/* Links */
+a {
+  color: var(--hover-color);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.3s ease;
+}
+a:hover {
+  text-decoration: underline;
+}
+
+/* Typography helpers */
+h1, h2, h3 {
+  color: var(--text-heading);
+  font-weight: 600;
+}
+.text-muted {
+  color: var(--text-muted);
+}
+.text-center {
+  text-align: center;
+}
+
+/* Utility classes */
+.rounded {
+  border-radius: var(--border-radius);
+}
+.shadow {
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+}
+.border {
+  border: 1px solid var(--border-color);
+}
+.border-hover:hover {
+  border-color: var(--border-hover);
+}
+
+/* Forms - base styles reused in components */
+input[type="text"],
+input[type="password"],
+input[type="email"],
+select,
+textarea {
+  width: 100%;
+  padding: 10px 16px;
+  font-size: 16px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  color: var(--text-main);
+  transition: border 0.2s, box-shadow 0.2s;
+}
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px var(--accent-color);
+  outline: none;
+}
+
+/* Buttons (general base look) */
+button {
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+/* Responsive spacing */
+@media (min-width: 1024px) {
+  body {
+    font-size: 16px;
+  }
+}

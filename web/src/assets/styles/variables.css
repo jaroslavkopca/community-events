@@ -1,0 +1,9 @@
+:root {
+    --primary-color: #facc15;
+    --accent-color: #fef08a;
+    --hover-color: #eab308;
+    --topbar-dark: #f4b400;
+    --topbar-light: #fde047;
+    --border-radius: 12px;
+    --font-family: 'Segoe UI', sans-serif;
+}
