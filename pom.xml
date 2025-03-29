@@ -22,6 +22,7 @@
         <module>location-service</module>
         <module>auth-server</module>
         <module>gateway</module>
+        <module>orchestrator-service</module>
     </modules>
     <url/>
     <licenses>

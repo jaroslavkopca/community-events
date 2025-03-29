@@ -178,6 +178,14 @@ public class SecurityConfig {
                     .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC)
                     .authorizationGrantType(AuthorizationGrantType.CLIENT_CREDENTIALS)
                     .scope("internal")
+                    .build(),
+
+            RegisteredClient.withId(UUID.randomUUID().toString())
+                    .clientId("orchestrator-service")
+                    .clientSecret(encoder.encode("orchestrator-secret"))
+                    .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC)
+                    .authorizationGrantType(AuthorizationGrantType.CLIENT_CREDENTIALS)
+                    .scope("internal")
                     .build()
         );
 

@@ -55,6 +55,7 @@ public class ServiceResponse<T> {
                 .httpStatus(200)
                 .sender(sender)
                 .data(data)
+                .messages(new ArrayList<>())
                 .build();
     }
 
