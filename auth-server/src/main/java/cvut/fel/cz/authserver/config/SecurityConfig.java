@@ -5,6 +5,7 @@ import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
 import com.nimbusds.jose.jwk.source.JWKSource;
 import com.nimbusds.jose.proc.SecurityContext;
+import jakarta.servlet.http.HttpServletResponse;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.interfaces.RSAPrivateKey;
@@ -18,9 +19,6 @@ import org.springframework.http.MediaType;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
@@ -36,7 +34,6 @@ import org.springframework.security.oauth2.server.authorization.config.annotatio
 import org.springframework.security.oauth2.server.authorization.config.annotation.web.configurers.OAuth2AuthorizationServerConfigurer;
 import org.springframework.security.oauth2.server.authorization.settings.AuthorizationServerSettings;
 import org.springframework.security.oauth2.server.authorization.settings.ClientSettings;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.springframework.security.web.util.matcher.MediaTypeRequestMatcher;
@@ -62,9 +59,14 @@ import org.springframework.security.web.util.matcher.MediaTypeRequestMatcher;
 @EnableWebSecurity
 public class SecurityConfig {
 
+    /**
+     * Define security filter chain for OAuth2 and OIDC endpoints.
+     * Require authentication and handle unauthenticated redirects.
+     */
     @Bean
     public SecurityFilterChain authorizationServerSecurityFilterChain(HttpSecurity http)
-            throws Exception {
+
+    throws Exception {
         OAuth2AuthorizationServerConfigurer authorizationServerConfigurer =
                 OAuth2AuthorizationServerConfigurer.authorizationServer();
 
@@ -90,43 +92,41 @@ public class SecurityConfig {
         return http.build();
     }
 
+    /**
+     * Define a separate security filter chain for custom login, logout, and refresh endpoints.
+     *
+     * Permit unauthenticated access to these endpoints and disable CSRF for simplicity.
+     * Register a custom logout handler that returns HTTP 204 instead of redirect.
+     */
     @Bean
     @Order(1)
     public SecurityFilterChain loginSecurityFilterChain(HttpSecurity http) throws Exception {
         http
-                .securityMatcher("/login")
+                .securityMatcher("/custom/login", "/custom/logout", "/token/refresh")
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/login").permitAll()
+                        .requestMatchers("/custom/login").permitAll()
+                        .requestMatchers("/custom/logout").permitAll()
+                        .requestMatchers("/token/refresh").permitAll()
+                )
+                .logout(logout -> logout
+                        .logoutUrl("/custom/logout")
+                        .logoutSuccessHandler((request, response, authentication) -> {
+                            response.setStatus(HttpServletResponse.SC_NO_CONTENT);
+                        })
                 );
 
         return http.build();
     }
 
-
-
-    @Bean
-    public UserDetailsService userDetailsService(PasswordEncoder encoder) {
-        List<UserDetails> users = List.of(
-            User.builder()
-                    .username("user")
-                    .password(encoder.encode("password"))
-                    .roles("USER")
-                    .build(),
-
-            User.builder()
-                    .username("admin")
-                    .password(encoder.encode("admin"))
-                    .roles("ADMIN")
-                    .build()
-        );
-
-        return new InMemoryUserDetailsManager(users);
-    }
-
+    /**
+     * Register in-memory OAuth2 clients used for browser access and inter-service communication.
+     *
+     * Includes refresh token and authorization code grant for frontend clients, and client credentials for internal services.
+     */
     @Bean
     public RegisteredClientRepository registeredClientRepository(PasswordEncoder encoder) {
-        List<RegisteredClient> clients = List.of(
+    List<RegisteredClient> clients = List.of(
             RegisteredClient.withId(UUID.randomUUID().toString())
                     .clientId("community-app")
                     .clientSecret(encoder.encode("secret"))
@@ -193,39 +193,38 @@ public class SecurityConfig {
     }
 
     @Bean
-    public JWKSource<SecurityContext> jwkSource() {
-        KeyPair keyPair = generateRsaKey();
-        RSAPublicKey publicKey = (RSAPublicKey) keyPair.getPublic();
-        RSAPrivateKey privateKey = (RSAPrivateKey) keyPair.getPrivate();
+    public KeyPair rsaKeyPair() {
+        try {
+            KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
+            generator.initialize(2048);
+            return generator.generateKeyPair();
+        } catch (Exception ex) {
+            throw new IllegalStateException("Failed to generate RSA key pair", ex);
+        }
+    }
+
+    @Bean
+    public JWKSource<SecurityContext> jwkSource(KeyPair rsaKeyPair) {
+        RSAPublicKey publicKey = (RSAPublicKey) rsaKeyPair.getPublic();
+        RSAPrivateKey privateKey = (RSAPrivateKey) rsaKeyPair.getPrivate();
+
         RSAKey rsaKey = new RSAKey.Builder(publicKey)
                 .privateKey(privateKey)
                 .keyID(UUID.randomUUID().toString())
                 .build();
+
         JWKSet jwkSet = new JWKSet(rsaKey);
         return new ImmutableJWKSet<>(jwkSet);
-    }
-
-    private static KeyPair generateRsaKey() {
-        KeyPair keyPair;
-        try {
-            KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("RSA");
-            keyPairGenerator.initialize(2048);
-            keyPair = keyPairGenerator.generateKeyPair();
-        }
-        catch (Exception ex) {
-            throw new IllegalStateException(ex);
-        }
-        return keyPair;
-    }
-
-    @Bean
-    public JwtDecoder jwtDecoder(JWKSource<SecurityContext> jwkSource) {
-        return OAuth2AuthorizationServerConfiguration.jwtDecoder(jwkSource);
     }
 
     @Bean
     public JwtEncoder jwtEncoder(JWKSource<SecurityContext> jwkSource) {
         return new NimbusJwtEncoder(jwkSource);
+    }
+
+    @Bean
+    public JwtDecoder jwtDecoder(JWKSource<SecurityContext> jwkSource) {
+        return OAuth2AuthorizationServerConfiguration.jwtDecoder(jwkSource);
     }
 
     @Bean
