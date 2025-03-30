@@ -4,6 +4,7 @@ import cvut.fel.cz.core.model.enums.EventStatus;
 import cvut.fel.cz.core.model.enums.EventVisibility;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -18,7 +19,6 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
 import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
@@ -34,9 +34,12 @@ public class Event {
     private Long id;
 
     @Column(nullable = false)
-    private String eventName;
+    private String title;
 
-    @Transient
+    @Column
+    private String description;
+
+    @Embedded
     private Location location;
 
     @OneToOne
