@@ -29,7 +29,7 @@
 
 <script setup>
 import {ref} from 'vue'
-import {useAuthStore} from '@/store/auth'
+import {useAuthStore} from '@/auth/auth.js'
 import {useRouter} from 'vue-router'
 import TextInput from '@/components/inputs/TextInput.vue'
 import FormButton from '@/components/buttons/FormButton.vue'

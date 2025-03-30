@@ -6,7 +6,7 @@
 import {onMounted} from 'vue'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
-import axios from 'axios'
+import api from '@/auth/axios.js'
 
 let map
 
@@ -33,7 +33,7 @@ function createMap(lat, lng) {
 
 async function loadNearbyEvents(lat, lng) {
   try {
-    const response = await axios.get(`http://localhost:8085/api/location/nearby?lat=${lat}&lng=${lng}&radiusKm=2`)
+    const response = await api.get(`http://localhost:8085/api/location/nearby?lat=${lat}&lng=${lng}&radiusKm=2`)
     const events = response.data.data
 
     events.forEach(event => {

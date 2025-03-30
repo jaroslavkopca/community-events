@@ -1,7 +1,7 @@
 package cvut.fel.cz.authserver.utils;
 
-import cvut.fel.cz.authserver.model.LoginRequest;
 import cz.cvut.fel.infrastructure.dto.model.UserDTO;
+import cz.cvut.fel.infrastructure.dto.request.LoginRequestDTO;
 import cz.cvut.fel.infrastructure.request.http.RestClientFactory;
 import cz.cvut.fel.infrastructure.request.response.ServiceResponse;
 import jakarta.annotation.Resource;
@@ -28,15 +28,13 @@ public class CoreAuthClient {
 
     public boolean validateUser(String username, String password) {
         try {
-            LoginRequest request = new LoginRequest(username, password);
-
-            // If the core service returns a token or 200, we treat it as success
+            LoginRequestDTO request = new LoginRequestDTO(username, password);
             ServiceResponse<UserDTO> response = restClient.post("/api/core/auth/login", request, UserDTO.class);
             System.out.println(response);
             return true;
 
         } catch (Exception ex) {
-            return false; // Or log the failure
+            return false;
         }
     }
 
@@ -52,4 +50,5 @@ public class CoreAuthClient {
             return List.of();
         }
     }
+
 }
