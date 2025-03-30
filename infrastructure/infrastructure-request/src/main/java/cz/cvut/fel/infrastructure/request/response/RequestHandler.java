@@ -77,6 +77,19 @@ public class RequestHandler {
     }
 
     /**
+     * Execute synchronous logic that returns no value, wrapped in a standard {@link ServiceResponse}.
+     * @param mainCode identifier for the logic.
+     * @param logic runnable logic to execute
+     * @return a success or error {@link ServiceResponse} with {@code null} data
+     */
+    public ServiceResponse<Void> handleVoid(String mainCode, Runnable logic) {
+        return handle(mainCode, () -> {
+            logic.run();
+            return null;
+        });
+    }
+
+    /**
      * Execute logic asynchronously with response wrapping.
      *
      * @param mainCode identifier for the logic

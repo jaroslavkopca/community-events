@@ -33,8 +33,3 @@ internal:
     client-id: core-service
     client-secret: core-secret
     token-uri: http://localhost:8090/oauth2/token
-
-logging:
-  level:
-    org.springframework.security: DEBUG
-
