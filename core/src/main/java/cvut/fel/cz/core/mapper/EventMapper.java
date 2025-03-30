@@ -19,6 +19,9 @@ public class EventMapper extends GenericMapper<Event, EventDTO> {
     public EventDTO toDTO(Event event) {
         EventDTO eventDTO = super.toDTO(event, EventDTO.class);
 
+        eventDTO.setLatitude(event.getLocation().getLatitude());
+        eventDTO.setLongitude(event.getLocation().getLongitude());
+
         if (event.getOrganizer() != null) {
             eventDTO.setOrganizerId(event.getOrganizer().getId());
         }
@@ -40,7 +43,7 @@ public class EventMapper extends GenericMapper<Event, EventDTO> {
 
     public List<EventDTO> toDTOList(List<Event> eventList) {
         return eventList.stream()
-                .map(event -> toDTO(event, EventDTO.class))
+                .map(this::toDTO)
                 .collect(Collectors.toList());
     }
 

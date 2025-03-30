@@ -3,7 +3,7 @@
     <TopBar />
 
     <main class="home-main">
-      <div class="map-placeholder">Map will go here</div>
+      <CityMap />
     </main>
 
     <BottomNav />
@@ -11,8 +11,9 @@
 </template>
 
 <script setup>
-import TopBar from '../components/layout/TopBar.vue'
-import BottomNav from '../components/layout/BottomNav.vue'
+import TopBar from "@/components/layout/TopBar.vue";
+import BottomNav from "@/components/layout/BottomNav.vue";
+import CityMap from "@/components/map/CityMap.vue";
 </script>
 
 <style scoped>

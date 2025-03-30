@@ -11,8 +11,10 @@ import lombok.NoArgsConstructor;
 public class EventDTO {
 
     private Long id;
-    private String eventName;
-    private String location;
+    private String title;
+    private String description;
+    private Double latitude;
+    private Double longitude;
     private Long organizerId;
     private List<Long> participantIds;
     private Long eventCategoryId;
