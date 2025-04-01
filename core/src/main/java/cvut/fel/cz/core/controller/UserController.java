@@ -6,12 +6,10 @@ import cz.cvut.fel.infrastructure.request.response.RequestHandler;
 import cz.cvut.fel.infrastructure.request.response.ServiceResponse;
 import jakarta.annotation.Resource;
 import java.util.List;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -26,12 +24,6 @@ public class UserController {
     private UserService userService;
     @Resource
     private RequestHandler requestHandler;
-
-    @PostMapping("/register")
-    public ResponseEntity<UserDTO> registerUser(@RequestBody UserDTO userDTO) {
-        UserDTO createdUser = userService.createUser(userDTO);
-        return ResponseEntity.status(HttpStatus.CREATED).body(createdUser);
-    }
 
     @PutMapping
     public ResponseEntity<Void> updateUser(@RequestBody UserDTO userDTO) {
