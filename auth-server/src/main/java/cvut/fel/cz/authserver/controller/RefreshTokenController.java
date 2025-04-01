@@ -48,7 +48,7 @@ public class RefreshTokenController {
     public ResponseEntity<?> refresh(HttpServletRequest request, HttpServletResponse response) {
         String refreshToken = CookieUtil.extractCookie(request, "refresh_token");
         if (refreshToken == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Missing refresh token"));
+            return ResponseEntity.status(HttpStatus.ACCEPTED).body(Map.of("error", "Missing refresh token"));
         }
         if (tokenBlacklist.isBlacklisted(refreshToken)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Token blacklisted"));

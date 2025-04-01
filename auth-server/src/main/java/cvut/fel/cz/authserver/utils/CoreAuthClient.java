@@ -1,6 +1,5 @@
 package cvut.fel.cz.authserver.utils;
 
-import cz.cvut.fel.infrastructure.dto.model.UserDTO;
 import cz.cvut.fel.infrastructure.dto.request.LoginRequestDTO;
 import cz.cvut.fel.infrastructure.request.http.RestClientFactory;
 import cz.cvut.fel.infrastructure.request.response.ServiceResponse;
@@ -29,14 +28,13 @@ public class CoreAuthClient {
     public boolean validateUser(String username, String password) {
         try {
             LoginRequestDTO request = new LoginRequestDTO(username, password);
-            ServiceResponse<UserDTO> response = restClient.post("/api/core/auth/login", request, UserDTO.class);
-            System.out.println(response);
-            return true;
-
+            ServiceResponse<Boolean> response = restClient.post("/api/core/auth/validateLogin", request, Boolean.class);
+            return response.isSuccess() && Boolean.TRUE.equals(response.getData());
         } catch (Exception ex) {
             return false;
         }
     }
+
 
     public List<String> fetchRolesForUser(String username) {
         try {

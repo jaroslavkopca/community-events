@@ -9,7 +9,9 @@ public interface UserRepository extends GenericRepository<User> {
 
     Optional<User> findByUsername(String username);
 
-    boolean existsUserByUsername(String username);
+    boolean existsByUsername(String username);
+
+    boolean existsByEmail(String username);
 
 }
 

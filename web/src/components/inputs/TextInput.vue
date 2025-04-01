@@ -7,8 +7,9 @@
         :placeholder="placeholder"
         :value="modelValue"
         @input="$emit('update:modelValue', $event.target.value)"
-        class="text-input__field"
+        :class="['text-input__field', { 'text-input__field--error': error }]"
     />
+    <p v-if="error" class="text-input__error">{{ error }}</p>
   </div>
 </template>
 
@@ -22,6 +23,10 @@ defineProps({
     default: 'text',
   },
   modelValue: String,
+  error: {
+    type: String,
+    default: ''
+  }
 })
 defineEmits(['update:modelValue'])
 </script>
@@ -53,5 +58,16 @@ defineEmits(['update:modelValue'])
   outline: none;
   border-color: var(--primary-color);
   box-shadow: 0 0 0 3px var(--accent-color);
+}
+
+/* Add error styling */
+.text-input__field--error {
+  border-color: red;
+}
+
+.text-input__error {
+  margin-top: 4px;
+  font-size: 13px;
+  color: red;
 }
 </style>

@@ -2,7 +2,9 @@ package cvut.fel.cz.core.mapper;
 
 import cvut.fel.cz.core.model.User;
 import cz.cvut.fel.infrastructure.dto.model.UserDTO;
+import jakarta.annotation.Resource;
 import java.util.List;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 /**
@@ -10,6 +12,9 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class UserMapper extends GenericMapper<User, UserDTO> {
+
+    @Resource
+    private PasswordEncoder passwordEncoder;
 
     public UserDTO toDTO(User user) {
         return super.toDTO(user, UserDTO.class);
