@@ -5,6 +5,7 @@ import cz.cvut.fel.infrastructure.request.response.ServiceResponse;
 import cz.cvut.fel.infrastructure.request.utils.TypeReferenceUtils;
 import jakarta.annotation.Resource;
 import java.util.List;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -14,48 +15,36 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 
+@Slf4j
 @Component
 public class RestClientFactory implements RestClient {
 
     @Resource
     private InternalTokenProvider tokenProvider;
+
     @Resource
     private RestTemplate restTemplate;
-    
-    private final String gatewayUrl = "http://localhost:8085";
+
+    private final String gatewayUrl = "http://localhost:8085"; // 🔁 move to config later
 
     @Override
     public <T> ServiceResponse<T> get(String url, Class<T> responseClass) {
-        HttpEntity<Void> entity = new HttpEntity<>(createHeaders());
-        ParameterizedTypeReference<ServiceResponse<T>> type = TypeReferenceUtils.serviceResponseType(responseClass);
-        ResponseEntity<ServiceResponse<T>> response = restTemplate.exchange(gatewayUrl + url, HttpMethod.GET, entity, type);
-        return injectSender(response);
+        return exchange(url, HttpMethod.GET, null, TypeReferenceUtils.serviceResponseType(responseClass));
     }
 
     @Override
     public <T> ServiceResponse<List<T>> getList(String url, Class<T> elementType) {
-        HttpEntity<Void> entity = new HttpEntity<>(createHeaders());
-        ParameterizedTypeReference<ServiceResponse<List<T>>> type =
-                TypeReferenceUtils.serviceListResponseType(elementType);
-        ResponseEntity<ServiceResponse<List<T>>> response =
-                restTemplate.exchange(gatewayUrl + url, HttpMethod.GET, entity, type);
-        return injectSender(response);
+        return exchange(url, HttpMethod.GET, null, TypeReferenceUtils.serviceListResponseType(elementType));
     }
 
     @Override
     public <T> ServiceResponse<T> post(String url, Object body, Class<T> responseClass) {
-        HttpEntity<Object> entity = new HttpEntity<>(body, createHeaders());
-        ParameterizedTypeReference<ServiceResponse<T>> type = TypeReferenceUtils.serviceResponseType(responseClass);
-        ResponseEntity<ServiceResponse<T>> response = restTemplate.exchange(gatewayUrl + url, HttpMethod.POST, entity, type);
-        return injectSender(response);
+        return exchange(url, HttpMethod.POST, body, TypeReferenceUtils.serviceResponseType(responseClass));
     }
 
     @Override
     public <T> ServiceResponse<T> put(String url, Object body, Class<T> responseClass) {
-        HttpEntity<Object> entity = new HttpEntity<>(body, createHeaders());
-        ParameterizedTypeReference<ServiceResponse<T>> type = TypeReferenceUtils.serviceResponseType(responseClass);
-        ResponseEntity<ServiceResponse<T>> response = restTemplate.exchange(gatewayUrl + url, HttpMethod.PUT, entity, type);
-        return injectSender(response);
+        return exchange(url, HttpMethod.PUT, body, TypeReferenceUtils.serviceResponseType(responseClass));
     }
 
     @Override
@@ -71,13 +60,28 @@ public class RestClientFactory implements RestClient {
         return headers;
     }
 
-    private <T> ServiceResponse<T> injectSender(ResponseEntity<ServiceResponse<T>> response) {
-        ServiceResponse<T> body = response.getBody();
-        if (body != null) {
-            body.setHttpStatus(response.getStatusCodeValue());
-            body.setSender(tokenProvider.getClientId());
+    private <T> HttpEntity<T> createEntity(T body) {
+        return new HttpEntity<>(body, createHeaders());
+    }
+
+    private <T> ServiceResponse<T> exchange(String url, HttpMethod method, Object body, ParameterizedTypeReference<ServiceResponse<T>> type) {
+        HttpEntity<?> entity = (body != null) ? createEntity(body) : new HttpEntity<>(createHeaders());
+        ResponseEntity<ServiceResponse<T>> response = restTemplate.exchange(
+                gatewayUrl + url,
+                method,
+                entity,
+                type
+        );
+        return enrich(response);
+    }
+
+    private <T> ServiceResponse<T> enrich(ResponseEntity<ServiceResponse<T>> response) {
+        ServiceResponse<T> result = response.getBody();
+        if (result != null) {
+            result.setHttpStatus(response.getStatusCode().value());
+            result.setSource(tokenProvider.getClientId());
         }
-        return body;
+        return result;
     }
 
 }

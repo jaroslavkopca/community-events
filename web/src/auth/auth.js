@@ -40,7 +40,7 @@ export const useAuthStore = defineStore('auth', {
         async login(username, password) {
             const res = await authAxios.post('/auth-server/custom/login', { username, password })
 
-            this.token = res.data.access_token
+            this.token = res.data.payload.access_token
             localStorage.setItem('token', this.token)
             api.defaults.headers.common['Authorization'] = `Bearer ${this.token}`
             this._setAutoRefresh()

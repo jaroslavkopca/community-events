@@ -41,14 +41,22 @@ const auth = useAuthStore()
 const router = useRouter()
 
 const submitLogin = async () => {
+  error.value = ''
   try {
     await auth.login(username.value, password.value)
     router.push('/')
   } catch (err) {
-    error.value = 'Invalid credentials'
+    const res = err?.response?.data
+    const fallback = 'Login failed. Please try again.'
+
+    if (res?.messages?.length) {
+      error.value = res.messages.at(-1)?.message || fallback
+    } else {
+      error.value = fallback
+    }
   }
+
 }
 </script>
 
 <style scoped src="@/assets/styles/auth.css"></style>r
-

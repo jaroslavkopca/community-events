@@ -31,7 +31,7 @@ public class JoinEventCommandHandler {
         kafkaTemplate.send("join-validated-event", new JoinValidatedEvent(
                 event.userId(),
                 event.eventId(),
-                response.getData().isValidated(),
+                response.getPayload().isValidated(),
                 Instant.now()
         ));
 

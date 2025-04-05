@@ -6,6 +6,7 @@ import cz.cvut.fel.infrastructure.request.response.RequestHandler;
 import cz.cvut.fel.infrastructure.request.response.ServiceResponse;
 import jakarta.annotation.Resource;
 import java.util.List;
+import java.util.function.Function;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -26,34 +27,44 @@ public class EventController {
     private RequestHandler requestHandler;
 
     @PostMapping
-    public ServiceResponse<EventDTO> createEvent(@RequestBody EventDTO eventDTO) {
-        return requestHandler.handle("CREATE_EVENT", () -> {
-            return eventService.createEvent(eventDTO);
-        });
+    public ServiceResponse<EventDTO> createEvent(@RequestBody EventDTO dto) {
+        return requestHandler.handle(() -> eventService.createEvent(dto))
+                .error("event.create.failure")
+                .success("event.create.success", Function.identity());
     }
 
     @GetMapping("/{id}")
     public ServiceResponse<EventDTO> getEventById(@PathVariable Long id) {
-        return requestHandler.handle("GET_EVENT_BY_ID", () -> {
-            return eventService.getEventById(id);
-        });
+        return requestHandler.handle(() -> eventService.getEventById(id))
+                .error("event.request.failure")
+                .success("event.request.success", Function.identity());
     }
 
     @GetMapping
     public ServiceResponse<List<EventDTO>> getAllEvents() {
-        return requestHandler.handle("GET_ALL_EVENTS", () -> {
-            return eventService.getAllEvents();
-        });
+        return requestHandler.handle(() -> eventService.getAllEvents())
+                .error("event.list.failure")
+                .success("event.list.success", Function.identity());
     }
 
     @PutMapping
-    public ServiceResponse<Void> updateEvent(@RequestBody EventDTO eventDTO) {
-        return requestHandler.handleVoid("UPDATE_EVENT", () -> eventService.updateEvent(eventDTO));
+    public ServiceResponse<Void> updateEvent(@RequestBody EventDTO dto) {
+        return requestHandler.handle(() -> {
+                    eventService.updateEvent(dto);
+                    return null;
+                })
+                .error("event.update.failure")
+                .success("event.update.success", r -> null);
     }
 
     @DeleteMapping
-    public ServiceResponse<Void> deleteEvent(@RequestBody EventDTO eventDTO) {
-        return requestHandler.handleVoid("DELETE_EVENT", () -> eventService.deleteEvent(eventDTO));
+    public ServiceResponse<Void> deleteEvent(@RequestBody EventDTO dto) {
+        return requestHandler.handle(() -> {
+                    eventService.deleteEvent(dto);
+                    return null;
+                })
+                .error("event.delete.failure")
+                .success("event.delete.success", r -> null);
     }
 
 }

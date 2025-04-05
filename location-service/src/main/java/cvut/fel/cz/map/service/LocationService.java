@@ -1,5 +1,7 @@
 package cvut.fel.cz.map.service;
 
+import cz.cvut.fel.infrastructure.dto.model.EventDTO;
+import java.util.List;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -14,6 +16,15 @@ public class LocationService {
                 * Math.sin(dLon / 2) * Math.sin(dLon / 2);
         double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
         return R * c;
+    }
+
+    public List<EventDTO> getNearbyEvents(List<EventDTO> allEvents, double lat, double lng, double radiusKm) {
+        return allEvents.stream().filter(event -> {
+            if (event.getLatitude() == null || event.getLongitude() == null)
+                return false;
+            double distance = haversine(lat, lng, event.getLatitude(), event.getLongitude());
+            return distance <= radiusKm;
+        }).toList();
     }
 
 }

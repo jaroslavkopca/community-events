@@ -1,6 +1,7 @@
 package cvut.fel.cz.authserver.utils;
 
 import cz.cvut.fel.infrastructure.dto.request.LoginRequestDTO;
+import cz.cvut.fel.infrastructure.request.exception.UnauthorizedException;
 import cz.cvut.fel.infrastructure.request.http.RestClientFactory;
 import cz.cvut.fel.infrastructure.request.response.ServiceResponse;
 import jakarta.annotation.Resource;
@@ -22,31 +23,35 @@ import org.springframework.stereotype.Component;
 @Component
 public class CoreAuthClient {
 
-    @Resource
-    private RestClientFactory restClient;
+    @Resource private RestClientFactory restClient;
 
     public boolean validateUser(String username, String password) {
         try {
             LoginRequestDTO request = new LoginRequestDTO(username, password);
             ServiceResponse<Boolean> response = restClient.post("/api/core/auth/validateLogin", request, Boolean.class);
-            return response.isSuccess() && Boolean.TRUE.equals(response.getData());
+            return response!= null &&
+                    response.isSuccess() && Boolean.TRUE.equals(response.getPayload());
         } catch (Exception ex) {
             return false;
         }
     }
 
-
     public List<String> fetchRolesForUser(String username) {
         try {
-            ServiceResponse<List<String>> response = restClient.getList(
-                    "/api/core/users/roles?username=" + username,
-                    String.class
-            );
-            System.out.println(response);
-            return response.getData();
+            ServiceResponse<List<String>> response = restClient.getList("/api/core/users/roles?username=" + username, String.class);
+            return response != null ? response.getPayload() : List.of();
         } catch (Exception e) {
             return List.of();
         }
+    }
+
+    /**
+     * Combined method for validating + fetching roles. Throws on failure.
+     */
+    public List<String> authenticateAndFetchRoles(LoginRequestDTO request) {
+        boolean valid = validateUser(request.getUsername(), request.getPassword());
+        if (!valid) throw new UnauthorizedException("Invalid credentials");
+        return fetchRolesForUser(request.getUsername());
     }
 
 }
