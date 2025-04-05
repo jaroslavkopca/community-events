@@ -1,5 +1,6 @@
 package cz.cvut.fel.infrastructure.dto.model;
 
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -8,6 +9,7 @@ import lombok.NoArgsConstructor;
 public class UserDTO{
 
     private Long id;
+    @NotNull
     private String username;
     private String email;
     private String role;

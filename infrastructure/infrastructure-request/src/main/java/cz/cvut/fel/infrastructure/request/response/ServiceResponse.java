@@ -6,68 +6,45 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.springframework.http.HttpStatus;
 
 /**
- * Standard response wrapper for internal service communication.
- * Contains data, status metadata, and optional service messages.
- *
- * @param <T> type of response data
+ * Clean and flat generic response wrapper.
+ * Use ResponseEntity wrapping explicitly from the controller.
  */
 @Data
-@NoArgsConstructor
-@AllArgsConstructor(staticName = "of")
 @Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class ServiceResponse<T> {
 
     private boolean success;
-
-    private String mainCode;
-
+    private String code;
     private int httpStatus;
-
-    private String sender;
-
-    private T data;
-
+    private String source;
+    private T payload;
     private List<ServiceMessage> messages = new ArrayList<>();
 
-    public void addMessage(ServiceMessage msg) {
-        this.messages.add(msg);
-    }
-
-    public void addInfo(String code, String message) {
-        this.messages.add(ServiceMessage.of(code, message, MessageType.INFO));
-    }
-
-    public void addError(String code, String message) {
-        this.messages.add(ServiceMessage.of(code, message, MessageType.ERROR));
-        this.success = false;
-    }
-
-    public void addWarning(String code, String message) {
-        this.messages.add(ServiceMessage.of(code, message, MessageType.WARNING));
-    }
-
-    public static <T> ServiceResponse<T> ok(T data, String mainCode, String sender) {
+    public static <T> ServiceResponse<T> ok(T payload, String code, String source) {
         return ServiceResponse.<T>builder()
                 .success(true)
-                .mainCode(mainCode)
-                .httpStatus(200)
-                .sender(sender)
-                .data(data)
-                .messages(new ArrayList<>())
+                .code(code)
+                .httpStatus(HttpStatus.OK.value())
+                .source(source)
+                .payload(payload)
+                .messages(List.of(ServiceMessage.of(code, MessageType.SUCCESS)))
                 .build();
     }
 
-    public static <T> ServiceResponse<T> error(String mainCode, int httpStatus, String message, String sender) {
-        return ServiceResponse.<T>builder()
+    public static <R> ServiceResponse<R> error(String errorCode, String source, ServiceMessage message, HttpStatus status) {
+        return ServiceResponse.<R>builder()
                 .success(false)
-                .mainCode(mainCode)
-                .httpStatus(httpStatus)
-                .sender(sender)
-                .messages(List.of(ServiceMessage.of(mainCode, message, MessageType.ERROR)))
+                .code(errorCode)
+                .httpStatus(status.value())
+                .source(source)
+                .payload(null)
+                .messages(List.of(message))
                 .build();
     }
 
 }
-

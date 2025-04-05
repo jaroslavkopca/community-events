@@ -4,9 +4,11 @@ import cvut.fel.cz.core.model.enums.RequestStatus;
 import cvut.fel.cz.core.model.enums.RequestType;
 import cvut.fel.cz.core.service.RequestService;
 import cz.cvut.fel.infrastructure.dto.model.RequestDTO;
+import cz.cvut.fel.infrastructure.request.response.RequestHandler;
+import cz.cvut.fel.infrastructure.request.response.ServiceResponse;
 import jakarta.annotation.Resource;
 import java.util.List;
-import org.springframework.http.ResponseEntity;
+import java.util.function.Function;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -22,28 +24,42 @@ public class RequestController {
     @Resource
     private RequestService requestService;
 
+    @Resource
+    private RequestHandler requestHandler;
+
     @PostMapping("/{userId}/event/{eventId}")
-    public ResponseEntity<RequestDTO> sendRequest(
+    public ServiceResponse<RequestDTO> sendRequest(
             @PathVariable Long userId,
             @PathVariable Long eventId) {
-        return ResponseEntity.ok(requestService.sendRequest(userId, eventId, RequestType.APPLICATION));
+        return requestHandler.handle(() ->
+                        requestService.sendRequest(userId, eventId, RequestType.APPLICATION))
+                .error("request.send.failure")
+                .success("request.send.success", Function.identity());
     }
 
     @PatchMapping("/{requestId}/status")
-    public ResponseEntity<RequestDTO> updateRequestStatus(
+    public ServiceResponse<RequestDTO> updateRequestStatus(
             @PathVariable Long requestId,
             @RequestParam RequestStatus status) {
-        return ResponseEntity.ok(requestService.updateRequestStatus(requestId, status));
+        return requestHandler.handle(() ->
+                        requestService.updateRequestStatus(requestId, status))
+                .error("request.status.update.failure")
+                .success("request.status.update.success", Function.identity());
     }
 
     @GetMapping("/user/{userId}")
-    public ResponseEntity<List<RequestDTO>> getUserRequests(@PathVariable Long userId) {
-        return ResponseEntity.ok(requestService.getUserRequests(userId));
+    public ServiceResponse<List<RequestDTO>> getUserRequests(@PathVariable Long userId) {
+        return requestHandler.handle(() ->
+                        requestService.getUserRequests(userId))
+                .error("request.user.list.failure")
+                .success("request.user.list.success", Function.identity());
     }
 
     @GetMapping("/event/{eventId}")
-    public ResponseEntity<List<RequestDTO>> getRequestsForEvent(@PathVariable Long eventId) {
-        return ResponseEntity.ok(requestService.getEventRequests(eventId));
+    public ServiceResponse<List<RequestDTO>> getRequestsForEvent(@PathVariable Long eventId) {
+        return requestHandler.handle(() ->
+                        requestService.getEventRequests(eventId))
+                .error("request.event.list.failure")
+                .success("request.event.list.success", Function.identity());
     }
-
 }

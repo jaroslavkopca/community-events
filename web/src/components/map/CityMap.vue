@@ -26,7 +26,7 @@ function createMap(lat, lng) {
     })
   }).addTo(map)
 
-  userMarker.bindPopup('<strong>You are here 📍</strong>').openPopup()
+  userMarker.bindPopup('<strong>You are here</strong>').openPopup()
 
   loadNearbyEvents(lat, lng)
 }
@@ -34,7 +34,7 @@ function createMap(lat, lng) {
 async function loadNearbyEvents(lat, lng) {
   try {
     const response = await api.get(`http://localhost:8085/api/location/nearby?lat=${lat}&lng=${lng}&radiusKm=2`)
-    const events = response.data.data
+    const events = response.data.payload
 
     events.forEach(event => {
       const marker = L.marker([event.latitude, event.longitude]).addTo(map)

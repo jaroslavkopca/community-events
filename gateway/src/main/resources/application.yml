@@ -46,11 +46,10 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: http://localhost:8090  # your auth-server
+          issuer-uri: http://localhost:8090
 
 internal:
   auth:
     client-id: gateway-service
     client-secret: gateway
     token-uri: http://auth-server/oauth2/token
-

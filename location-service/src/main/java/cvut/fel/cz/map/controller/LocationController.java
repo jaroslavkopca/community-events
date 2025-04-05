@@ -7,11 +7,7 @@ import cz.cvut.fel.infrastructure.request.response.RequestHandler;
 import cz.cvut.fel.infrastructure.request.response.ServiceResponse;
 import jakarta.annotation.Resource;
 import java.util.List;
-import java.util.Map;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
+import java.util.function.Function;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -23,40 +19,24 @@ public class LocationController {
 
     @Resource
     private LocationService locationService;
+
     @Resource
     private RestClient restClient;
+
     @Resource
     private RequestHandler requestHandler;
 
-    @PreAuthorize("hasAuthority('SCOPE_internal')")
-    @GetMapping
-    public ResponseEntity<?> testInternalAuth() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-
-        return ResponseEntity.ok(Map.of(
-                "message", "Internal call to location service successful!",
-                "user", auth.getName(),
-                "roles", auth.getAuthorities()
-        ));
-    }
-
     @GetMapping("/nearby")
-    public ServiceResponse<?> getNearbyEvents(
+    public ServiceResponse<List<EventDTO>> getNearbyEvents(
             @RequestParam double lat,
             @RequestParam double lng,
             @RequestParam(defaultValue = "10") double radiusKm
     ) {
-        List<EventDTO> allEvents = restClient.getList("/api/core/events", EventDTO.class).getData();
-
-        return requestHandler.handle("FETCH_NEARBY_EVENTS", () -> {
-            return allEvents.stream()
-                    .filter(event -> {
-                        if (event.getLatitude() == null || event.getLongitude() == null) return false;
-                        double distance = locationService.haversine(lat, lng, event.getLatitude(), event.getLongitude());
-                        return distance <= radiusKm;
-                    })
-                    .toList();
-        });
+        List<EventDTO> allEvents = restClient.getList("/api/core/events", EventDTO.class).getPayload();
+        return requestHandler
+                .handle(() -> locationService.getNearbyEvents(allEvents, lat, lng, radiusKm))
+                .error("location.fetch.nearby.failure")
+                .success("location.fetch.nearby.success", Function.identity());
     }
 
 }

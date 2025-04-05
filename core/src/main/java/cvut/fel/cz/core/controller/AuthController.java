@@ -8,6 +8,7 @@ import cz.cvut.fel.infrastructure.request.response.RequestHandler;
 import cz.cvut.fel.infrastructure.request.response.ServiceResponse;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
+import java.util.function.Function;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -19,22 +20,24 @@ public class AuthController {
 
     @Resource
     private UserService userService;
+
     @Resource
     private RequestHandler requestHandler;
 
     @PostMapping("/validateLogin")
     public ServiceResponse<?> validateLogin(@RequestBody LoginRequestDTO request) {
-        return requestHandler.handle("USER_LOGIN", () -> {
-            return userService.validateUser(request);
-        });
+        return requestHandler
+                .handle(() -> userService.validateUser(request))
+                .error("auth.login.failure")
+                .success("auth.login.success", Function.identity());
     }
-
 
     @PostMapping("/register")
     public ServiceResponse<UserDTO> registerUser(@Valid @RequestBody RegisterUserRequestDTO request) {
-        return requestHandler.handle("REGISTER_USER", () -> {
-            return userService.createUser(request);
-        });
-    };
+        return requestHandler
+                .handle(() -> userService.createUser(request))
+                .error("auth.register.failure")
+                .success("auth.register.success", Function.identity());
+    }
 
 }
