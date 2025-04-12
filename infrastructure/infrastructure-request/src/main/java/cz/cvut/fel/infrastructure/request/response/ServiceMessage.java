@@ -19,4 +19,13 @@ public class ServiceMessage {
         return new ServiceMessage(code, localized, type);
     }
 
+    public void setCode(String code) {
+        setCode(code, (Object) null);
+    }
+
+    public void setCode(String code,  Object... args) {
+        this.code = code;
+        this.message = MessageResolver.resolve(code, args);
+    }
+
 }

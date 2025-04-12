@@ -46,7 +46,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserDTO createUser(RegisterUserRequestDTO request) {
+    public UserDTO registerUser(RegisterUserRequestDTO request) {
         if (userRepository.existsByUsername(request.getUsername())) {
             throw new DuplicateKeyException("Username already exists.");
         }
@@ -57,18 +57,6 @@ public class UserServiceImpl implements UserService {
 
         userRepository.save(user);
         return userMapper.toDTO(user);
-    }
-
-    @Override
-    public UserDTO createUser(LoginRequestDTO userDTO) {
-        if (userRepository.existsByUsername(userDTO.getUsername())) {
-            throw new DuplicateKeyException("Username already exists.");
-        }
-        User user = createTestUser();
-        user.setUsername(userDTO.getUsername());
-        user.setPassword(userDTO.getPassword());
-        user.setEmail(userDTO.getUsername() + "@gmail.com");
-        return userMapper.toDTO(userRepository.save(user));
     }
 
     @Override

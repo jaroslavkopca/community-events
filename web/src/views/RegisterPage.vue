@@ -114,7 +114,14 @@ const submitRegister = async () => {
         errors[err.path] = err.message;
       });
     } else {
-      submitError.value = error.response?.data?.message || 'Registration failed';
+      const res = error?.response?.data
+      const fallback = 'Registration failed'
+
+      if (res?.messages?.length) {
+        submitError.value = res.messages.at(-1)?.message || fallback
+      } else {
+        submitError.value = fallback
+      }
     }
   } finally {
     isSubmitting.value = false;
