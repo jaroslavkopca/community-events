@@ -49,7 +49,7 @@ public class RequestExecution<T> {
 
             ServiceMessage message = ServiceMessage.of(errorCode, MessageType.ERROR);
             if (includeStackTrace) {
-                message.setMessage(message.getMessage());
+                message.setCode(ex.getMessage());
             }
 
             return ServiceResponse.error(errorCode, source, message, status);

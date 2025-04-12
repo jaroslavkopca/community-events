@@ -11,9 +11,7 @@ public interface UserService {
 
     UserDTO findByUsername(String username);
 
-    UserDTO createUser(@Valid RegisterUserRequestDTO userDTO);
-
-    UserDTO createUser(LoginRequestDTO request);
+    UserDTO registerUser(@Valid RegisterUserRequestDTO userDTO);
 
     void updateUser(UserDTO userDTO);
 
@@ -22,4 +20,3 @@ public interface UserService {
     boolean validateUser(LoginRequestDTO request);
 
 }
-
