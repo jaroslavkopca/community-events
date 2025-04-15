@@ -2,6 +2,8 @@ package cvut.fel.cz.core.controller;
 
 import cvut.fel.cz.core.service.UserService;
 import cz.cvut.fel.infrastructure.dto.model.UserDTO;
+import cz.cvut.fel.infrastructure.dto.request.UserStatusUpdateRequestDTO;
+import cz.cvut.fel.infrastructure.dto.utils.SecurityUtils;
 import cz.cvut.fel.infrastructure.request.response.RequestHandler;
 import cz.cvut.fel.infrastructure.request.response.ServiceResponse;
 import jakarta.annotation.Resource;
@@ -10,6 +12,7 @@ import java.util.List;
 import java.util.function.Function;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -26,6 +29,13 @@ public class UserController {
 
     @Resource
     private RequestHandler requestHandler;
+
+    @GetMapping
+    public ServiceResponse<List<UserDTO>> getAllUsers() {
+        return requestHandler.handle(() -> userService.getAllUsers())
+                .error("user.list.failure")
+                .success("user.list.success", Function.identity());
+    }
 
     @PutMapping
     public ServiceResponse<Void> updateUser(@Valid @RequestBody UserDTO userDTO) {
@@ -48,13 +58,26 @@ public class UserController {
     }
 
     @GetMapping("/roles")
-    public ServiceResponse<List<String>> getRoles(@RequestParam String username) {
+    public ServiceResponse<List<String>> getRoles(@RequestParam Long userId) {
         return requestHandler.handle(() -> {
-                    UserDTO user = userService.findByUsername(username);
-                    return List.of(user.getRole().toString());
+                    return userService.getUserRoles(userId).stream().map(role -> role.toString()).toList();
                 })
                 .error("user.role.fetch.failure")
                 .success("user.role.fetch.success", Function.identity());
     }
+
+    @PatchMapping("/status")
+    public ServiceResponse<?> updateStatus(
+            @RequestBody UserStatusUpdateRequestDTO request
+    ) {
+        return requestHandler.handle(() -> {
+            userService.updateUserStatus(SecurityUtils.getUserId(), request);
+            return null;
+        })
+        .error("user.status.failure")
+        .success("user.status.updated", r-> null);
+    }
+
+
 
 }

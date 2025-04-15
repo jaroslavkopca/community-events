@@ -23,7 +23,7 @@ public class RegisterUserMapper extends GenericMapper<User, RegisterUserRequestD
      * @param request the registration request DTO
      * @return the user entity
      */
-    public User fromRegisterDto(RegisterUserRequestDTO request) {
+    public User toEntity(RegisterUserRequestDTO request) {
         User user = super.toEntity(request, User.class);
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setRole(UserRole.USER);

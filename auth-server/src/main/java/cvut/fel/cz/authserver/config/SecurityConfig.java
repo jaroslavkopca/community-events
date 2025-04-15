@@ -165,8 +165,8 @@ public class SecurityConfig {
                     .build(),
 
             RegisteredClient.withId(UUID.randomUUID().toString())
-                    .clientId("location-service")
-                    .clientSecret(encoder.encode("location-secret"))
+                    .clientId("map-service")
+                    .clientSecret(encoder.encode("map-secret"))
                     .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC)
                     .authorizationGrantType(AuthorizationGrantType.CLIENT_CREDENTIALS)
                     .scope("internal")
@@ -238,7 +238,3 @@ public class SecurityConfig {
     }
 
 }
-
-
-
-

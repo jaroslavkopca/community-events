@@ -37,7 +37,10 @@ public class AuthService {
     private JwtProperties jwtProperties;
 
     public TokenResponseDTO login(LoginRequestDTO request, HttpServletResponse response) {
-        List<String> roles = coreAuthClient.authenticateAndFetchRoles(request);
+        CoreAuthClient.AuthResult result = coreAuthClient.authenticateAndFetchRoles(request);
+        Long userId = result.userId();
+        List<String> roles = result.roles();
+
         Instant now = Instant.now();
 
         JwtClaimsSet accessTokenClaims = JwtClaimsSet.builder()
@@ -46,6 +49,7 @@ public class AuthService {
                 .expiresAt(now.plus(jwtProperties.getAccessTokenExpirationMinutes(), ChronoUnit.MINUTES))
                 .subject(request.getUsername())
                 .claim("username", request.getUsername())
+                .claim("userId", userId)
                 .claim("roles", roles)
                 .build();
 
@@ -55,6 +59,7 @@ public class AuthService {
                 .expiresAt(now.plus(jwtProperties.getRefreshTokenExpirationDays(), ChronoUnit.DAYS))
                 .subject(request.getUsername())
                 .claim("username", request.getUsername())
+                .claim("userId", userId)
                 .claim("type", "refresh_token")
                 .build();
 
@@ -69,7 +74,8 @@ public class AuthService {
                 .build();
         response.setHeader("Set-Cookie", cookie.toString());
 
-        return new TokenResponseDTO(accessToken, "Bearer", (int) jwtProperties.getAccessTokenExpirationMinutes() * 60, roles);
+        return new TokenResponseDTO(accessToken, "Bearer",
+                (int) jwtProperties.getAccessTokenExpirationMinutes() * 60, roles);
     }
 
     public TokenResponseDTO refresh(HttpServletRequest request, HttpServletResponse response) {
@@ -84,6 +90,7 @@ public class AuthService {
         }
 
         String username = decoded.getSubject();
+        Long userId = decoded.getClaim("userId");
         Instant now = Instant.now();
 
         JwtClaimsSet access = JwtClaimsSet.builder()
@@ -92,6 +99,7 @@ public class AuthService {
                 .expiresAt(now.plus(jwtProperties.getAccessTokenExpirationMinutes(), ChronoUnit.MINUTES))
                 .subject(username)
                 .claim("username", username)
+                .claim("userId", userId)
                 .build();
 
         JwtClaimsSet newRefresh = JwtClaimsSet.builder()
@@ -100,6 +108,7 @@ public class AuthService {
                 .expiresAt(now.plus(jwtProperties.getRefreshTokenExpirationDays(), ChronoUnit.DAYS))
                 .subject(username)
                 .claim("username", username)
+                .claim("userId", userId)
                 .claim("type", "refresh_token")
                 .build();
 

@@ -25,20 +25,20 @@ public class CoreAuthClient {
 
     @Resource private RestClientFactory restClient;
 
-    public boolean validateUser(String username, String password) {
+    public Long validateAndGetUserId(String username, String password) {
         try {
             LoginRequestDTO request = new LoginRequestDTO(username, password);
-            ServiceResponse<Boolean> response = restClient.post("/api/core/auth/validateLogin", request, Boolean.class);
-            return response!= null &&
-                    response.isSuccess() && Boolean.TRUE.equals(response.getPayload());
+            ServiceResponse<Long> response = restClient.post("/api/core/auth/validateLogin", request, Long.class);
+            return (response != null && response.isSuccess()) ? response.getPayload() : null;
         } catch (Exception ex) {
-            return false;
+            return null;
         }
     }
 
-    public List<String> fetchRolesForUser(String username) {
+    public List<String> fetchRolesForUserId(Long userId) {
         try {
-            ServiceResponse<List<String>> response = restClient.getList("/api/core/users/roles?username=" + username, String.class);
+            ServiceResponse<List<String>> response =
+                    restClient.getList("/api/core/users/roles?userId=" + userId, String.class);
             return response != null ? response.getPayload() : List.of();
         } catch (Exception e) {
             return List.of();
@@ -46,12 +46,16 @@ public class CoreAuthClient {
     }
 
     /**
-     * Combined method for validating + fetching roles. Throws on failure.
+     * Combined method that returns both userId and roles.
      */
-    public List<String> authenticateAndFetchRoles(LoginRequestDTO request) {
-        boolean valid = validateUser(request.getUsername(), request.getPassword());
-        if (!valid) throw new UnauthorizedException("Invalid credentials");
-        return fetchRolesForUser(request.getUsername());
+    public AuthResult authenticateAndFetchRoles(LoginRequestDTO request) {
+        Long userId = validateAndGetUserId(request.getUsername(), request.getPassword());
+        if (userId == null) throw new UnauthorizedException("Invalid credentials");
+        List<String> roles = fetchRolesForUserId(userId);
+        return new AuthResult(userId, roles);
     }
+
+    public record AuthResult(Long userId, List<String> roles) {}
+
 
 }

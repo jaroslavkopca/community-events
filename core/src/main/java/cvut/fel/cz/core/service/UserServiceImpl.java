@@ -2,17 +2,23 @@ package cvut.fel.cz.core.service;
 
 import cvut.fel.cz.core.mapper.RegisterUserMapper;
 import cvut.fel.cz.core.mapper.UserMapper;
-import cvut.fel.cz.core.model.NotificationSettings;
+import cvut.fel.cz.core.model.Location;
 import cvut.fel.cz.core.model.User;
 import cvut.fel.cz.core.model.enums.UserRole;
 import cvut.fel.cz.core.model.enums.UserStatus;
 import cvut.fel.cz.core.repository.UserRepository;
+import cz.cvut.fel.infrastructure.dto.kafka.events.UserStatusUpdatedEvent;
 import cz.cvut.fel.infrastructure.dto.model.UserDTO;
 import cz.cvut.fel.infrastructure.dto.request.LoginRequestDTO;
 import cz.cvut.fel.infrastructure.dto.request.RegisterUserRequestDTO;
+import cz.cvut.fel.infrastructure.dto.request.UserStatusUpdateRequestDTO;
+import cz.cvut.fel.infrastructure.request.exception.ServiceHttpException;
 import jakarta.annotation.Resource;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.dao.DuplicateKeyException;
+import org.springframework.http.HttpStatus;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -31,6 +37,13 @@ public class UserServiceImpl implements UserService {
     @Resource
     private PasswordEncoder passwordEncoder;
 
+    @Resource
+    private KafkaTemplate<String, Object> kafkaTemplate;
+
+    @Override
+    public List<UserDTO> getAllUsers(){
+        return userMapper.toDTOList(userRepository.findAll());
+    }
 
     @Override
     public UserDTO getUserById(Long userId) {
@@ -53,7 +66,7 @@ public class UserServiceImpl implements UserService {
         if (userRepository.existsByEmail(request.getEmail())) {
             throw new DuplicateKeyException("Email already exists.");
         }
-        User user = registerUserMapper.fromRegisterDto(request);
+        User user = registerUserMapper.toEntity(request);
 
         userRepository.save(user);
         return userMapper.toDTO(user);
@@ -70,25 +83,31 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public boolean validateUser(LoginRequestDTO request) {
+    public Long validateUser(LoginRequestDTO request) {
         return userRepository.findByUsername(request.getUsername())
-                .map(user -> passwordEncoder.matches(request.getPassword(), user.getPassword()))
-                .orElse(false);
+                .filter(user -> passwordEncoder.matches(request.getPassword(), user.getPassword()))
+                .map(User::getId)
+                .orElse(null);
     }
 
-    private static User createTestUser() {
-        User user = new User();
-        user.setUsername("testuser");
-        user.setEmail("testuser@example.com");
-        user.setPassword("{noop}testpassword"); // use {noop} if no password encoder is applied
-        user.setName("Test");
-        user.setSurname("User");
-        user.setRole(UserRole.USER); // or another enum constant like ADMIN
-        user.setStatus(UserStatus.ONLINE); // or another enum constant like OFFLINE
-        user.setNotificationSettings(new NotificationSettings());
-        user.setOrganizing(false); // Optional, default is already false
+    public void updateUserStatus(Long userId, UserStatusUpdateRequestDTO request) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ServiceHttpException("User not found", HttpStatus.BAD_REQUEST));
+        user.setStatus(UserStatus.valueOf(request.getStatus()));
+        userRepository.save(user);
 
-        return user;
+        Location location = new Location();
+        location.setLongitude(request.getLongitude());
+        location.setLatitude(request.getLatitude());
+        user.setLocation(location);
+
+        kafkaTemplate.send("user-status-updated", new UserStatusUpdatedEvent(userMapper.toDTO(user), request.getStatus()));
+    }
+
+    public List<UserRole> getUserRoles(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ServiceHttpException("User not found", HttpStatus.BAD_REQUEST));
+        return List.of(user.getRole());
     }
 
 }

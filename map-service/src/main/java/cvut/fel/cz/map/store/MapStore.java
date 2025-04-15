@@ -1,0 +1,52 @@
+package cvut.fel.cz.map.store;
+
+import cz.cvut.fel.infrastructure.SSE.SseEmitterPool;
+import cz.cvut.fel.infrastructure.dto.model.EventDTO;
+import cz.cvut.fel.infrastructure.dto.model.UserDTO;
+import jakarta.annotation.Resource;
+import java.util.Collection;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+
+@Component
+@RequiredArgsConstructor
+public class MapStore {
+
+    private final Map<Long, UserDTO> visibleUsers = new ConcurrentHashMap<>();
+    private final Map<Long, EventDTO> visibleEvents = new ConcurrentHashMap<>();
+    @Resource
+    private SseEmitterPool emitterPool;
+
+    public Collection<UserDTO> getVisibleUsers() {
+        return visibleUsers.values();
+    }
+
+    public Collection<EventDTO> getVisibleEvents() {
+        return visibleEvents.values();
+    }
+
+    public void updateUser(UserDTO user) {
+        boolean visible = "LOOKING".equals(user.getStatus());
+        if (visible) {
+            if (user.getLatitude() != null || user.getLongitude() != null) {
+                visibleUsers.put(user.getId(), user);
+            }
+        } else {
+            visibleUsers.remove(user.getId());
+        }
+        emitterPool.send("map/users", user);
+    }
+
+    public void updateEvent(EventDTO event) {
+        boolean visible = "ONGOING".equals(event.getStatus());
+        if (visible) {
+            visibleEvents.put(event.getId(), event);
+        } else {
+            visibleEvents.remove(event.getId());
+        }
+        emitterPool.send("map/events", event);
+    }
+
+}

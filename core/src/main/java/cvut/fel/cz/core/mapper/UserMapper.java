@@ -17,7 +17,11 @@ public class UserMapper extends GenericMapper<User, UserDTO> {
     private PasswordEncoder passwordEncoder;
 
     public UserDTO toDTO(User user) {
-        return super.toDTO(user, UserDTO.class);
+        UserDTO userDTO = super.toDTO(user, UserDTO.class);
+        userDTO.setLatitude(user.getLocation().getLatitude());
+        userDTO.setLongitude(user.getLocation().getLongitude());
+
+        return userDTO;
     }
 
     public User toEntity(UserDTO dto) {

@@ -19,13 +19,13 @@ Application Type: Reactive (Spring WebFlux)
 
 ### Routes Table
 
-ID                  | Path                    | URI                        | Strip Prefix
-------------------- | ----------------------- | -------------------------- | -------------
-core-service        | /api/core/**            | http://localhost:8081      | 2
-chat-service        | /api/chat/**            | http://localhost:8082      | 2
-location-service    | /api/location/**        | http://localhost:8083      | 2
-notification-service| /api/notifications/**   | http://localhost:8084      | 2
-auth-server         | /auth-server/**         | http://localhost:8090      | 1
+ID                  | Path                  | URI                        | Strip Prefix
+------------------- |-----------------------| -------------------------- | -------------
+core-service        | /api/core/**          | http://localhost:8081      | 2
+chat-service        | /api/chat/**          | http://localhost:8082      | 2
+map-service         | /api/map/**           | http://localhost:8083      | 2
+notification-service| /api/notifications/** | http://localhost:8084      | 2
+auth-server         | /auth-server/**       | http://localhost:8090      | 1
 
 ## Security Details
 

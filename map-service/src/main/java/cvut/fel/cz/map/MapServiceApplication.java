@@ -2,12 +2,14 @@ package cvut.fel.cz.map;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
+@EnableScheduling
 @SpringBootApplication
-public class LocationServiceApplication {
+public class MapServiceApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(LocationServiceApplication.class, args);
+        SpringApplication.run(MapServiceApplication.class, args);
     }
 
 }
