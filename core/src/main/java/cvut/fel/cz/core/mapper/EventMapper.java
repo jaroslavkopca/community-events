@@ -19,6 +19,8 @@ public class EventMapper extends GenericMapper<Event, EventDTO> {
     public EventDTO toDTO(Event event) {
         EventDTO eventDTO = super.toDTO(event, EventDTO.class);
 
+        eventDTO.setStatus(event.getEventStatus().toString());
+
         eventDTO.setLatitude(event.getLocation().getLatitude());
         eventDTO.setLongitude(event.getLocation().getLongitude());
 

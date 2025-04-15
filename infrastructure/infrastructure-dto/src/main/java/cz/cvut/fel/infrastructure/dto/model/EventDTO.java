@@ -18,7 +18,7 @@ public class EventDTO {
     private Long organizerId;
     private List<Long> participantIds;
     private Long eventCategoryId;
-    private String eventStatus;
+    private String status;
     private String eventVisibility;
 
 }

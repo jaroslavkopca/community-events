@@ -23,9 +23,9 @@ public class SecurityUtils {
     /**
      * Return the user ID from the "user_id" claim, if present.
      */
-    public static String getUserId() {
+    public static Long getUserId() {
         Jwt jwt = getJwt();
-        return jwt != null ? jwt.getClaimAsString("user_id") : null;
+        return jwt != null ? jwt.getClaim("userId") : null;
     }
 
     /**

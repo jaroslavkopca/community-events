@@ -8,13 +8,94 @@
 
     <button class="nav-button" @click="goTo('messages')">Messages</button>
   </nav>
+
+  <div v-if="showManualLocation" class="manual-location-form">
+    <p>Geolocation unavailable. Please enter your location manually:</p>
+    <label>
+      Latitude:
+      <input v-model="manualLat" type="number" step="0.000001" />
+    </label>
+    <label>
+      Longitude:
+      <input v-model="manualLng" type="number" step="0.000001" />
+    </label>
+    <button @click="submitManualLocation">Submit Location</button>
+  </div>
 </template>
 
 <script setup>
-  const goTo = (section) => {
+  import {ref} from 'vue'
+  import api from '@/auth/axios.js'
+
+  const showManualLocation = ref(false)
+  const manualLat = ref(null)
+  const manualLng = ref(null)
+
+  const goTo = async (section) => {
     console.log(`Go to ${section}`)
+
+    if (section === 'events') {
+      const payload = { status: 'LOOKING' }
+
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            async (pos) => {
+              payload.latitude = pos.coords.latitude
+              payload.longitude = pos.coords.longitude
+              await sendStatusUpdate(payload)
+            },
+            () => {
+              // Geolocation denied
+              showManualLocation.value = true
+            }
+        )
+      } else {
+        // Geolocation unsupported
+        showManualLocation.value = true
+      }
+    }
+  }
+
+  const submitManualLocation = async () => {
+    const payload = {
+      status: 'LOOKING',
+      latitude: manualLat.value,
+      longitude: manualLng.value,
+    }
+
+    await sendStatusUpdate(payload)
+    showManualLocation.value = false
+  }
+
+  const sendStatusUpdate = async (payload) => {
+    try {
+      const res = await api.patch('/api/core/users/status', payload)
+      console.log('Status updated:', res.data)
+    } catch (err) {
+      console.error('Failed to update status:', err)
+    }
   }
 </script>
+
+<style scoped>
+  .manual-location-form {
+    padding: 1rem;
+    background: #fffbe6;
+    border-top: 1px solid #ddd;
+  }
+
+  .manual-location-form label {
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+
+  .manual-location-form input {
+    margin-left: 0.5rem;
+    width: 150px;
+  }
+</style>
+
+
 
 <style scoped>
   .bottom-nav {

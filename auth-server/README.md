@@ -63,7 +63,7 @@ Registered clients (in-memory):
 
 - community-app — Authorization Code flow (frontend)
 - core-service — Client Credentials flow
-- chat-service, notification-service, location-service — Internal service clients
+- chat-service, notification-service, map-service — Internal service clients
 
 ---
 

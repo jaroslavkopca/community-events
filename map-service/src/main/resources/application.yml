@@ -3,7 +3,7 @@ server:
 
 spring:
   application:
-    name: location-service
+    name: map-service
 
   datasource:
     url: jdbc:h2:mem:core_db;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
@@ -30,6 +30,6 @@ spring:
 
 internal:
   auth:
-    client-id: location-service
-    client-secret: location-secret
+    client-id: map-service
+    client-secret: map-secret
     token-uri: http://localhost:8090/oauth2/token

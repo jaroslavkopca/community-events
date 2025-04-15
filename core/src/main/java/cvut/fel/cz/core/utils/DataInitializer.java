@@ -1,5 +1,6 @@
 package cvut.fel.cz.core.utils;
 
+import cvut.fel.cz.core.mapper.RegisterUserMapper;
 import cvut.fel.cz.core.model.Address;
 import cvut.fel.cz.core.model.Event;
 import cvut.fel.cz.core.model.EventCategory;
@@ -10,13 +11,13 @@ import cvut.fel.cz.core.model.enums.EventStatus;
 import cvut.fel.cz.core.model.enums.EventVisibility;
 import cvut.fel.cz.core.model.enums.RequestStatus;
 import cvut.fel.cz.core.model.enums.RequestType;
-import cvut.fel.cz.core.model.enums.UserRole;
-import cvut.fel.cz.core.model.enums.UserStatus;
 import cvut.fel.cz.core.repository.EventCategoryRepository;
 import cvut.fel.cz.core.repository.EventRepository;
 import cvut.fel.cz.core.repository.RequestRepository;
 import cvut.fel.cz.core.repository.UserRepository;
+import cz.cvut.fel.infrastructure.dto.request.RegisterUserRequestDTO;
 import jakarta.annotation.PostConstruct;
+import jakarta.annotation.Resource;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -34,6 +35,9 @@ public class DataInitializer {
     private final EventRepository eventRepository;
     private final RequestRepository requestRepository;
 
+    @Resource
+    private RegisterUserMapper registerUserMapper = new RegisterUserMapper();
+
     @PostConstruct
     public void init() {
         // Create categories
@@ -48,15 +52,14 @@ public class DataInitializer {
         // Create users
         List<User> users = new ArrayList<>();
         for (int i = 1; i <= 30; i++) {
-            User user = new User();
-            user.setUsername("user" + i);
-            user.setPassword("pass" + i);
-            user.setEmail("user" + i + "@example.com");
-            user.setName("User " + i);
-            user.setSurname("User" + i);
-            user.setStatus(randomEnum(UserStatus.class));
-            user.setRole(UserRole.USER);
+            RegisterUserRequestDTO registerUser = new RegisterUserRequestDTO();
+            registerUser.setUsername("user" + i);
+            registerUser.setPassword("user");
+            registerUser.setEmail("user" + i + "@example.com");
+            registerUser.setName("User " + i);
+            registerUser.setSurname("User" + i);
 
+            User user = registerUserMapper.toEntity(registerUser);
             Location loc = new Location();
             loc.setLatitude(randomInRange(50.0755, 50.095));
             loc.setLongitude(randomInRange(14.4208, 14.450));
@@ -95,6 +98,7 @@ public class DataInitializer {
             address.setCountry("Czech Republic");
             loc.setAddress(address);
             event.setLocation(loc);
+            event.setEventStatus(EventStatus.ONGOING);
 
             organizer.setOrganizedEvent(event);
             events.add(event);
@@ -135,4 +139,3 @@ public class DataInitializer {
         return ThreadLocalRandom.current().nextDouble(min, max);
     }
 }
-

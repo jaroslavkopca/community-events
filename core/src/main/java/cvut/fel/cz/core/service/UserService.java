@@ -1,11 +1,16 @@
 package cvut.fel.cz.core.service;
 
+import cvut.fel.cz.core.model.enums.UserRole;
 import cz.cvut.fel.infrastructure.dto.model.UserDTO;
 import cz.cvut.fel.infrastructure.dto.request.LoginRequestDTO;
 import cz.cvut.fel.infrastructure.dto.request.RegisterUserRequestDTO;
+import cz.cvut.fel.infrastructure.dto.request.UserStatusUpdateRequestDTO;
 import jakarta.validation.Valid;
+import java.util.List;
 
 public interface UserService {
+
+    List<UserDTO> getAllUsers();
 
     UserDTO getUserById(Long userId);
 
@@ -17,6 +22,10 @@ public interface UserService {
 
     void deleteUser(Long userId);
 
-    boolean validateUser(LoginRequestDTO request);
+    Long validateUser(LoginRequestDTO request);
+
+    void updateUserStatus(Long userId, UserStatusUpdateRequestDTO request);
+
+    List<UserRole> getUserRoles(Long userId);
 
 }
