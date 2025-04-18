@@ -24,10 +24,10 @@ public class AuthController {
     @Resource
     private RequestHandler requestHandler;
 
-    @PostMapping("/validateLogin")
+    @PostMapping("/authenticateUser")
     public ServiceResponse<?> validateLogin(@RequestBody LoginRequestDTO request) {
         return requestHandler
-                .handle(() -> userService.validateUser(request))
+                .handle(() -> userService.authenticateUser(request))
                 .error("auth.login.failure")
                 .success("auth.login.success", Function.identity());
     }

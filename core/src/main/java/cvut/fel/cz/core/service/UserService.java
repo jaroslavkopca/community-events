@@ -5,6 +5,7 @@ import cz.cvut.fel.infrastructure.dto.model.UserDTO;
 import cz.cvut.fel.infrastructure.dto.request.LoginRequestDTO;
 import cz.cvut.fel.infrastructure.dto.request.RegisterUserRequestDTO;
 import cz.cvut.fel.infrastructure.dto.request.UserStatusUpdateRequestDTO;
+import cz.cvut.fel.infrastructure.dto.response.AuthenticatedUserDTO;
 import jakarta.validation.Valid;
 import java.util.List;
 
@@ -22,7 +23,7 @@ public interface UserService {
 
     void deleteUser(Long userId);
 
-    Long validateUser(LoginRequestDTO request);
+    AuthenticatedUserDTO authenticateUser(LoginRequestDTO request);
 
     void updateUserStatus(Long userId, UserStatusUpdateRequestDTO request);
 

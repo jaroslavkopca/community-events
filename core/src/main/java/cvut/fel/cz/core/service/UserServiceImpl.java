@@ -12,10 +12,12 @@ import cz.cvut.fel.infrastructure.dto.model.UserDTO;
 import cz.cvut.fel.infrastructure.dto.request.LoginRequestDTO;
 import cz.cvut.fel.infrastructure.dto.request.RegisterUserRequestDTO;
 import cz.cvut.fel.infrastructure.dto.request.UserStatusUpdateRequestDTO;
+import cz.cvut.fel.infrastructure.dto.response.AuthenticatedUserDTO;
 import cz.cvut.fel.infrastructure.request.exception.ServiceHttpException;
 import jakarta.annotation.Resource;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.kafka.core.KafkaTemplate;
@@ -83,12 +85,18 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public Long validateUser(LoginRequestDTO request) {
+    public AuthenticatedUserDTO authenticateUser(LoginRequestDTO request) {
         return userRepository.findByUsername(request.getUsername())
                 .filter(user -> passwordEncoder.matches(request.getPassword(), user.getPassword()))
-                .map(User::getId)
+                .map(user -> new AuthenticatedUserDTO(
+                        user.getId(),
+                        user.getRoles().stream()
+                                .map(Enum::toString)
+                                .collect(Collectors.toList())
+                ))
                 .orElse(null);
     }
+
 
     public void updateUserStatus(Long userId, UserStatusUpdateRequestDTO request) {
         User user = userRepository.findById(userId)
@@ -107,7 +115,7 @@ public class UserServiceImpl implements UserService {
     public List<UserRole> getUserRoles(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ServiceHttpException("User not found", HttpStatus.BAD_REQUEST));
-        return List.of(user.getRole());
+        return user.getRoles();
     }
 
 }

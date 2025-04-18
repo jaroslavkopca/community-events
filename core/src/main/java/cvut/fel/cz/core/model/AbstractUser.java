@@ -1,6 +1,5 @@
 package cvut.fel.cz.core.model;
 
-import cvut.fel.cz.core.model.enums.UserRole;
 import cvut.fel.cz.core.model.enums.UserStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
@@ -36,9 +35,6 @@ public abstract class AbstractUser {
 
     @Column(nullable = false)
     private String surname;
-
-    @Enumerated(EnumType.STRING)
-    private UserRole role;
 
     @Enumerated(EnumType.STRING)
     private UserStatus status;
