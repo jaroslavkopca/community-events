@@ -8,4 +8,8 @@ public class UnauthorizedException extends ServiceHttpException {
         super(message, HttpStatus.UNAUTHORIZED);
     }
 
+    public UnauthorizedException(String message, Exception exception) {
+        super(message, HttpStatus.UNAUTHORIZED, exception);
+    }
+
 }

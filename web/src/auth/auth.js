@@ -88,7 +88,7 @@ export const useAuthStore = defineStore('auth', {
                 await this.refreshAccessToken()
                 this._setAutoRefresh()
                 this.startExpiryWatcher()
-            } catch {
+            } catch (er) {
                 this.logout()
             }
         },
@@ -98,7 +98,7 @@ export const useAuthStore = defineStore('auth', {
          */
         async refreshAccessToken() {
             const res = await authAxios.post('/auth-server/token/refresh', {})
-            this.token = res.data.access_token
+            this.token = res.data.payload.access_token
             localStorage.setItem('token', this.token)
             api.defaults.headers.common['Authorization'] = `Bearer ${this.token}`
             this._setAutoRefresh()

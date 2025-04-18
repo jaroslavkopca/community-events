@@ -13,7 +13,6 @@ class SseService {
      */
     async subscribe(topic, callback) {
         const authStore = useAuthStore()
-        await authStore.initialize()
 
         const token = authStore.token
         if (!token) {

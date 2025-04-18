@@ -5,6 +5,7 @@ import cvut.fel.cz.authserver.utils.CookieUtil;
 import cvut.fel.cz.authserver.utils.CoreAuthClient;
 import cvut.fel.cz.authserver.utils.TokenBlacklist;
 import cz.cvut.fel.infrastructure.dto.request.LoginRequestDTO;
+import cz.cvut.fel.infrastructure.dto.response.AuthenticatedUserDTO;
 import cz.cvut.fel.infrastructure.dto.response.TokenResponseDTO;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
@@ -37,9 +38,9 @@ public class AuthService {
     private JwtProperties jwtProperties;
 
     public TokenResponseDTO login(LoginRequestDTO request, HttpServletResponse response) {
-        CoreAuthClient.AuthResult result = coreAuthClient.authenticateAndFetchRoles(request);
-        Long userId = result.userId();
-        List<String> roles = result.roles();
+        AuthenticatedUserDTO authenticateUser = coreAuthClient.authenticateUser(request);
+        Long userId = authenticateUser.userId();
+        List<String> roles = authenticateUser.roles();
 
         Instant now = Instant.now();
 
