@@ -1,5 +1,5 @@
 import {defineStore} from 'pinia'
-import api from './axios.js'
+import api from './api.js'
 import {jwtDecode} from 'jwt-decode'
 import axios from "axios";
 
@@ -61,7 +61,6 @@ export const useAuthStore = defineStore('auth', {
             this._setAutoRefresh()
             this.startExpiryWatcher()
 
-            import('@/services/UserUpdateService.js').then(module => module.default.start())
         },
 
 
@@ -98,7 +97,6 @@ export const useAuthStore = defineStore('auth', {
                         api.defaults.headers.common['Authorization'] = `Bearer ${token}`
                         this._setAutoRefresh()
                         this.startExpiryWatcher()
-                        import('@/services/UserUpdateService.js').then(module => module.default.start())
                         return
                     }
                 } catch {

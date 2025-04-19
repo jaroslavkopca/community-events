@@ -2,11 +2,13 @@ package cvut.fel.cz.gateway.component;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Sinks;
 
 @Component
+@Slf4j
 public class SseTopicBroadcaster {
 
     private final Map<String, Sinks.Many<Object>> topicSinkMap = new ConcurrentHashMap<>();
@@ -16,7 +18,11 @@ public class SseTopicBroadcaster {
                 topic,
                 key -> Sinks.many().multicast().onBackpressureBuffer()
         );
-        sink.tryEmitNext(payload);
+        try {
+            sink.tryEmitNext(payload);
+        } catch (Exception e) {
+            log.warn("[SSE] Failed to emit to topic '{}': {}", topic, e.getMessage());
+        }
     }
 
     public Flux<Object> subscribe(String topic) {

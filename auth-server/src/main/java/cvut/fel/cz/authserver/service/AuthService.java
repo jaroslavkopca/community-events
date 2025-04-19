@@ -36,6 +36,8 @@ public class AuthService {
     private CoreAuthClient coreAuthClient;
     @Resource
     private JwtProperties jwtProperties;
+    @Resource
+    private TokenService tokenService;
 
     public TokenResponseDTO login(LoginRequestDTO request, HttpServletResponse response) {
         AuthenticatedUserDTO authenticateUser = coreAuthClient.authenticateUser(request);
@@ -135,6 +137,11 @@ public class AuthService {
         ResponseCookie cleared = ResponseCookie.from("refresh_token", "")
                 .httpOnly(true).path("/").maxAge(0).sameSite("Lax").build();
         response.setHeader("Set-Cookie", cleared.toString());
+    }
+
+    public TokenResponseDTO generateAccessToken(Long userId, String username, String role) {
+        String token = tokenService.createAccessToken(username, userId, List.of(role));
+        return tokenService.createTokenResponse(token, List.of(role));
     }
 
 }

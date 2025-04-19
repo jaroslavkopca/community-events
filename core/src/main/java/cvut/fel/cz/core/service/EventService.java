@@ -10,6 +10,6 @@ public interface EventService {
     EventDTO getEventById(Long eventId);
     List<EventDTO> getAllEvents();
     void updateEvent(EventDTO eventDTO);
-    void deleteEvent(EventDTO eventDTO);
+    void deleteEvent(Long eventId);
     EventDTO getOrganizedEvent(Long userId);
 }

@@ -14,12 +14,7 @@ class UserUpdateService {
             if (userUpdate.id === userId) {
                 console.log('🔄 Updating own user status from SSE:', userUpdate.status)
                 auth.setStatus(userUpdate.status)
-
-                if (userUpdate.status === 'ORGANIZING') {
-                    auth.setRole('ORGANIZER')
-                } else if (userUpdate.status === 'LOOKING') {
-                    auth.setRole('USER')
-                }
+                auth.setRole(userUpdate.role)
             }
         })
     }

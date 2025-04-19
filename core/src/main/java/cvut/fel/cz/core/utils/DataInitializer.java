@@ -76,9 +76,9 @@ public class DataInitializer {
             event.setDescription("Pes pes pes");
             double rn = randomInRange(0,100);
             if (rn > 50) {
-                event.setEventCategory(EventCategory.PARTY);
+                event.setCategory(EventCategory.PARTY);
             } else {
-                event.setEventCategory(EventCategory.SPORTS);
+                event.setCategory(EventCategory.SPORTS);
             }
             event.setEventStatus(randomEnum(EventStatus.class));
             event.setEventVisibility(i % 2 == 0 ? EventVisibility.PUBLIC : EventVisibility.PRIVATE);

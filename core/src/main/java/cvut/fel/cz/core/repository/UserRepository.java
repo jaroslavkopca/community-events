@@ -1,7 +1,11 @@
 package cvut.fel.cz.core.repository;
 
 import cvut.fel.cz.core.model.User;
+import jakarta.persistence.LockModeType;
 import java.util.Optional;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -13,5 +17,8 @@ public interface UserRepository extends GenericRepository<User> {
 
     boolean existsByEmail(String username);
 
-}
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT u FROM User u WHERE u.id = :id")
+    Optional<User> findByIdForUpdate(@Param("id") Long id);
 
+}

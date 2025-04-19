@@ -2,8 +2,18 @@ import axios from 'axios'
 import {useAuthStore} from '@/auth/auth.js'
 
 const api = axios.create({
-    baseURL: 'http://localhost:8085',
+    baseURL: 'http://localhost:8085/api',
     withCredentials: true
+})
+
+api.interceptors.request.use(config => {
+    const authStore = useAuthStore()
+    if (authStore.token) {
+        config.headers['Authorization'] = `Bearer ${authStore.token}`
+    } else {
+        delete config.headers['Authorization']
+    }
+    return config
 })
 
 /**

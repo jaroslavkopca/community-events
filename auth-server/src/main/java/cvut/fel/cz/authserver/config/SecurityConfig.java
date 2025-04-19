@@ -16,9 +16,11 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.MediaType;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
@@ -92,6 +94,22 @@ public class SecurityConfig {
         return http.build();
     }
 
+    @Bean
+    @Order(1)
+    public SecurityFilterChain internalApiFilterChain(HttpSecurity http) throws Exception {
+        http
+                .securityMatcher("/internal/**")
+                .csrf(AbstractHttpConfigurer::disable)
+                .authorizeHttpRequests(auth -> auth
+                        .anyRequest().hasAuthority("SCOPE_internal")
+                )
+                .oauth2ResourceServer(oauth -> oauth
+                        .jwt(Customizer.withDefaults())
+                );
+
+        return http.build();
+    }
+
     /**
      * Define a separate security filter chain for custom login, logout, and refresh endpoints.
      *
@@ -99,7 +117,7 @@ public class SecurityConfig {
      * Register a custom logout handler that returns HTTP 204 instead of redirect.
      */
     @Bean
-    @Order(1)
+    @Order(2)
     public SecurityFilterChain loginSecurityFilterChain(HttpSecurity http) throws Exception {
         http
                 .securityMatcher("/custom/login", "/custom/logout", "/token/refresh")
@@ -118,6 +136,8 @@ public class SecurityConfig {
 
         return http.build();
     }
+
+
 
     /**
      * Register in-memory OAuth2 clients used for browser access and inter-service communication.

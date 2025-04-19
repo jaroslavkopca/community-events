@@ -28,9 +28,6 @@ public class EventMapper extends GenericMapper<Event, EventDTO> {
         if (event.getOrganizer() != null) {
             eventDTO.setOrganizerId(event.getOrganizer().getId());
         }
-        if (event.getEventCategory() != null) {
-            eventDTO.setEventCategory(String.valueOf(event.getEventCategory()));
-        }
         if (event.getParticipants() != null) {
             eventDTO.setParticipantIds(event.getParticipants().stream()
                     .map(AbstractUser::getId)

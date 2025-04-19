@@ -18,8 +18,6 @@ public class UserMapper extends GenericMapper<User, UserDTO> {
 
     public UserDTO toDTO(User user) {
         UserDTO userDTO = super.toDTO(user, UserDTO.class);
-        userDTO.setLatitude(user.getLocation().getLatitude());
-        userDTO.setLongitude(user.getLocation().getLongitude());
         userDTO.setRole(String.valueOf(user.getRoles().getFirst()));
 
         return userDTO;

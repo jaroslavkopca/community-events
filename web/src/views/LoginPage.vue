@@ -2,7 +2,8 @@
   <div class="auth-page">
     <div class="auth-box">
       <h2 class="auth-title">Login</h2>
-      <form @submit.prevent="submitLogin">
+
+      <form @submit.prevent="submit">
         <TextInput
             label="Username"
             id="username"
@@ -19,6 +20,7 @@
         <FormButton>Login</FormButton>
         <p v-if="error" class="auth-error">{{ error }}</p>
       </form>
+
       <p class="auth-link">
         Don't have an account?
         <router-link to="/register">Register</router-link>
@@ -28,35 +30,11 @@
 </template>
 
 <script setup>
-import {ref} from 'vue'
-import {useAuthStore} from '@/auth/auth.js'
-import {useRouter} from 'vue-router'
+import useLoginForm from '@/components/composables/forms/useLoginForm.js'
 import TextInput from '@/components/inputs/TextInput.vue'
 import FormButton from '@/components/buttons/FormButton.vue'
 
-const username = ref('')
-const password = ref('')
-const error = ref('')
-const auth = useAuthStore()
-const router = useRouter()
-
-const submitLogin = async () => {
-  error.value = ''
-  try {
-    await auth.login(username.value, password.value)
-    router.push('/')
-  } catch (err) {
-    const res = err?.response?.data
-    const fallback = 'Login failed. Please try again.'
-
-    if (res?.messages?.length) {
-      error.value = res.messages.at(-1)?.message || fallback
-    } else {
-      error.value = fallback
-    }
-  }
-
-}
+const { username, password, error, submit } = useLoginForm()
 </script>
 
-<style scoped src="@/assets/styles/auth.css"></style>r
+<style scoped src="@/assets/styles/auth.css"></style>

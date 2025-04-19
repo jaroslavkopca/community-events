@@ -1,21 +1,17 @@
 <template>
-  <button :type="type" :disabled="disabled" class="form-button">
+  <PrimaryButton :disabled="disabled" v-bind="$attrs">
     <slot />
-  </button>
+  </PrimaryButton>
 </template>
 
 <script setup>
+import PrimaryButton from './PrimaryButton.vue'
+
 defineProps({
-  type: {
-    type: String,
-    default: 'submit',
-  },
-  disabled: {
-    type: Boolean,
-    default: false,
-  },
+  disabled: Boolean
 })
 </script>
+
 
 <style scoped>
 .form-button {
