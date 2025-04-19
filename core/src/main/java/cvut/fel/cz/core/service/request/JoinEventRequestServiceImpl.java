@@ -3,15 +3,15 @@ package cvut.fel.cz.core.service.request;
 import cz.cvut.fel.infrastructure.dto.kafka.commands.JoinValidateCommand;
 import cz.cvut.fel.infrastructure.dto.request.JoinEventRequestDTO;
 import cz.cvut.fel.infrastructure.dto.request.JoinEventRequestValidatedDTO;
+import cz.cvut.fel.infrastructure.kafka.template.SecureKafkaTemplate;
 import jakarta.annotation.Resource;
-import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
 @Service
 public class JoinEventRequestServiceImpl implements JoinEventRequestService {
 
     @Resource
-    private KafkaTemplate<String, Object> kafkaTemplate;
+    private SecureKafkaTemplate secureKafkaTemplate;
 
     @Override
     public void publishJoinRequest(JoinEventRequestDTO request) {
@@ -20,7 +20,7 @@ public class JoinEventRequestServiceImpl implements JoinEventRequestService {
                 request.getEventId()
         );
 
-        kafkaTemplate.send("join-validate-command", command);
+        secureKafkaTemplate.send("join-validate-command", command);
     }
 
     @Override

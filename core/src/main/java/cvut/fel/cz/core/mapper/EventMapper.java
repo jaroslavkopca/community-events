@@ -1,5 +1,6 @@
 package cvut.fel.cz.core.mapper;
 
+import cvut.fel.cz.core.model.AbstractUser;
 import cvut.fel.cz.core.model.Event;
 import cz.cvut.fel.infrastructure.dto.model.EventDTO;
 import jakarta.annotation.Resource;
@@ -28,11 +29,11 @@ public class EventMapper extends GenericMapper<Event, EventDTO> {
             eventDTO.setOrganizerId(event.getOrganizer().getId());
         }
         if (event.getEventCategory() != null) {
-            eventDTO.setEventCategoryId(event.getEventCategory().getId());
+            eventDTO.setEventCategory(String.valueOf(event.getEventCategory()));
         }
         if (event.getParticipants() != null) {
             eventDTO.setParticipantIds(event.getParticipants().stream()
-                    .map(participant -> participant.getId())
+                    .map(AbstractUser::getId)
                     .collect(Collectors.toList()));
         }
 

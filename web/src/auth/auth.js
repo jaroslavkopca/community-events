@@ -18,7 +18,9 @@ const authAxios = axios.create({
  */
 export const useAuthStore = defineStore('auth', {
     state: () => ({
-        token: localStorage.getItem('token') || null
+        token: localStorage.getItem('token') || null,
+        role: null,
+        status: null
     }),
 
     getters: {
@@ -30,22 +32,38 @@ export const useAuthStore = defineStore('auth', {
             } catch {
                 return false
             }
-        }
+        },
+        isOrganizer: (state) => state.role === 'ORGANIZER'
     },
 
     actions: {
+        setStatus(newStatus) {
+            this.status = newStatus
+        },
+
+        setRole(newRole) {
+            this.role = newRole
+            localStorage.setItem('role', newRole)
+        },
+
         /**
          * Authenticate user with credentials and store access token.
          */
         async login(username, password) {
             const res = await authAxios.post('/auth-server/custom/login', { username, password })
 
+            const decoded = jwtDecode(res.data.payload.access_token)
             this.token = res.data.payload.access_token
+            this.role = decoded.roles[0] || null
             localStorage.setItem('token', this.token)
+            localStorage.setItem('role', this.role)
             api.defaults.headers.common['Authorization'] = `Bearer ${this.token}`
             this._setAutoRefresh()
             this.startExpiryWatcher()
+
+            import('@/services/UserUpdateService.js').then(module => module.default.start())
         },
+
 
         /**
          * Clear access token from state and storage.
@@ -69,15 +87,18 @@ export const useAuthStore = defineStore('auth', {
          */
         async initialize() {
             const token = localStorage.getItem('token')
+            const role = localStorage.getItem('role')
 
             if (token) {
                 try {
                     const decoded = jwtDecode(token)
                     if (decoded.exp * 1000 > Date.now()) {
                         this.token = token
+                        this.role = decoded.role || role
                         api.defaults.headers.common['Authorization'] = `Bearer ${token}`
                         this._setAutoRefresh()
                         this.startExpiryWatcher()
+                        import('@/services/UserUpdateService.js').then(module => module.default.start())
                         return
                     }
                 } catch {

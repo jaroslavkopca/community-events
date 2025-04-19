@@ -3,15 +3,14 @@ package cvut.fel.cz.core.utils;
 import cvut.fel.cz.core.mapper.RegisterUserMapper;
 import cvut.fel.cz.core.model.Address;
 import cvut.fel.cz.core.model.Event;
-import cvut.fel.cz.core.model.EventCategory;
 import cvut.fel.cz.core.model.Location;
 import cvut.fel.cz.core.model.Request;
 import cvut.fel.cz.core.model.User;
+import cvut.fel.cz.core.model.enums.EventCategory;
 import cvut.fel.cz.core.model.enums.EventStatus;
 import cvut.fel.cz.core.model.enums.EventVisibility;
 import cvut.fel.cz.core.model.enums.RequestStatus;
 import cvut.fel.cz.core.model.enums.RequestType;
-import cvut.fel.cz.core.repository.EventCategoryRepository;
 import cvut.fel.cz.core.repository.EventRepository;
 import cvut.fel.cz.core.repository.RequestRepository;
 import cvut.fel.cz.core.repository.UserRepository;
@@ -31,7 +30,6 @@ import org.springframework.stereotype.Component;
 public class DataInitializer {
 
     private final UserRepository userRepository;
-    private final EventCategoryRepository categoryRepository;
     private final EventRepository eventRepository;
     private final RequestRepository requestRepository;
 
@@ -40,14 +38,6 @@ public class DataInitializer {
 
     @PostConstruct
     public void init() {
-        // Create categories
-        List<EventCategory> categories = List.of("Party", "Sports", "Hobby", "Social", "Music").stream()
-                .map(name -> {
-                    EventCategory ec = new EventCategory();
-                    ec.setName(name);
-                    return ec;
-                }).toList();
-        categoryRepository.saveAll(categories);
 
         // Create users
         List<User> users = new ArrayList<>();
@@ -76,13 +66,20 @@ public class DataInitializer {
         // Create events and assign organizers
         List<Event> events = new ArrayList<>();
         for (int i = 0; i < 10; i++) {
+            if (i == 1) continue;
             User organizer = users.get(i);
+
             organizer.setOrganizing(true);
 
             Event event = new Event();
             event.setTitle("Event " + (i + 1));
             event.setDescription("Pes pes pes");
-            event.setEventCategory(categories.get(i % categories.size()));
+            double rn = randomInRange(0,100);
+            if (rn > 50) {
+                event.setEventCategory(EventCategory.PARTY);
+            } else {
+                event.setEventCategory(EventCategory.SPORTS);
+            }
             event.setEventStatus(randomEnum(EventStatus.class));
             event.setEventVisibility(i % 2 == 0 ? EventVisibility.PUBLIC : EventVisibility.PRIVATE);
             event.setOrganizer(organizer);
@@ -101,10 +98,12 @@ public class DataInitializer {
             event.setEventStatus(EventStatus.ONGOING);
 
             organizer.setOrganizedEvent(event);
+            eventRepository.save(event);
+            userRepository.save(organizer);
             events.add(event);
         }
 
-        eventRepository.saveAll(events);
+//        eventRepository.saveAll(events);
 
         // Add participants and requests
         for (Event event : events) {

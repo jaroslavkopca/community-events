@@ -3,17 +3,20 @@
     <TopBar />
 
     <main class="home-main">
-      <CityMap />
+      <CityMap ref="mapRef" />
     </main>
 
-    <BottomNav />
+    <BottomNav :mapRef="mapRef" />
   </div>
 </template>
 
 <script setup>
+import {ref} from "vue";
 import TopBar from "@/components/layout/TopBar.vue";
 import BottomNav from "@/components/layout/BottomNav.vue";
 import CityMap from "@/components/map/CityMap.vue";
+
+const mapRef = ref(null)
 </script>
 
 <style scoped>

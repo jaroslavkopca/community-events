@@ -2,7 +2,7 @@
   <nav class="bottom-nav">
     <button class="nav-button" @click="goTo('contacts')">Contacts</button>
 
-    <button class="nav-center" @click="goTo('events')">
+    <button class="nav-center" @click="handleCenterClick">
       🎉
     </button>
 
@@ -22,15 +22,27 @@
     <button @click="submitManualLocation">Submit Location</button>
   </div>
 </template>
-
 <script setup>
   import {ref} from 'vue'
+  import {useAuthStore} from '@/auth/auth.js'
   import api from '@/auth/axios.js'
 
   const showManualLocation = ref(false)
   const manualLat = ref(null)
   const manualLng = ref(null)
 
+  const props = defineProps({
+    mapRef: Object
+  })
+
+  const auth = useAuthStore()
+
+  function handleCenterClick() {
+    if (!props.mapRef) return
+      props.mapRef.openEventModal?.()
+  }
+
+  // Navigation to other sections
   const goTo = async (section) => {
     console.log(`Go to ${section}`)
 
@@ -45,12 +57,10 @@
               await sendStatusUpdate(payload)
             },
             () => {
-              // Geolocation denied
               showManualLocation.value = true
             }
         )
       } else {
-        // Geolocation unsupported
         showManualLocation.value = true
       }
     }
@@ -60,7 +70,7 @@
     const payload = {
       status: 'LOOKING',
       latitude: manualLat.value,
-      longitude: manualLng.value,
+      longitude: manualLng.value
     }
 
     await sendStatusUpdate(payload)
@@ -76,6 +86,8 @@
     }
   }
 </script>
+
+
 
 <style scoped>
   .manual-location-form {

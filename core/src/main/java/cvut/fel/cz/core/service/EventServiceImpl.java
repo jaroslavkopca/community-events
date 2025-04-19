@@ -2,26 +2,70 @@ package cvut.fel.cz.core.service;
 
 import cvut.fel.cz.core.mapper.EventMapper;
 import cvut.fel.cz.core.model.Event;
+import cvut.fel.cz.core.model.Location;
+import cvut.fel.cz.core.model.User;
+import cvut.fel.cz.core.model.enums.EventCategory;
+import cvut.fel.cz.core.model.enums.EventStatus;
+import cvut.fel.cz.core.model.enums.EventVisibility;
+import cvut.fel.cz.core.model.enums.UserRole;
 import cvut.fel.cz.core.repository.EventRepository;
+import cvut.fel.cz.core.repository.UserRepository;
+import cz.cvut.fel.infrastructure.dto.kafka.events.EventCreatedEvent;
 import cz.cvut.fel.infrastructure.dto.model.EventDTO;
+import cz.cvut.fel.infrastructure.dto.request.EventCreateRequest;
+import cz.cvut.fel.infrastructure.dto.utils.SecurityUtils;
+import cz.cvut.fel.infrastructure.kafka.template.SecureKafkaTemplate;
+import cz.cvut.fel.infrastructure.request.exception.ServiceHttpException;
 import jakarta.annotation.Resource;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 @Service
 public class EventServiceImpl implements EventService {
 
     @Resource
+    private UserService userService;
+    @Resource
     private EventRepository eventRepository;
     @Resource
+    private UserRepository userRepository;
+    @Resource
     private EventMapper eventMapper;
+    @Resource
+    private SecureKafkaTemplate secureKafkaTemplate;
 
     @Override
-    public EventDTO createEvent(EventDTO eventDTO) {
-        Event event = eventMapper.toEntity(eventDTO);
+    public EventDTO createEvent(EventCreateRequest req) {
+        User organizer = getCurrentUser();
+        if (organizer.isOrganizing()) {
+            throw new IllegalStateException("You are already organizing an event.");
+        }
+
+        EventCategory category = parseCategory(req.getEventCategory());
+        EventVisibility visibility = parseVisibility(req.getEventVisibility());
+
+        Event event = new Event();
+        event.setTitle(req.getTitle());
+        event.setDescription(req.getDescription());
+        event.setEventCategory(category);
+        event.setLocation(new Location(req.getLatitude(), req.getLongitude()));
+        event.setEventStatus(EventStatus.CREATED);
+        event.setEventVisibility(visibility);
+        event.setParticipants(new ArrayList<>());
+        event.setOrganizer(organizer);
+        organizer.setOrganizedEvent(event);
         eventRepository.save(event);
+
+        userService.markUserAsOrganizer(organizer.getId(), event.getLocation());
+
+        secureKafkaTemplate.send("event-created", new EventCreatedEvent(eventMapper.toDTO(event)));
+
         return eventMapper.toDTO(event);
     }
+
 
     @Override
     public EventDTO getEventById(Long eventId) {
@@ -45,6 +89,48 @@ public class EventServiceImpl implements EventService {
     @Override
     public void deleteEvent(EventDTO eventDTO) {
         eventRepository.deleteById(eventDTO.getId());
+    }
+
+    @Override
+    public EventDTO getOrganizedEvent(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ServiceHttpException("User not found", HttpStatus.NOT_FOUND));
+
+        if (!user.getRoles().contains(UserRole.ORGANIZER)) {
+            throw new ServiceHttpException("User is not an organizer", HttpStatus.BAD_REQUEST);
+        }
+
+        if (user.getOrganizedEvent() == null) {
+            throw new ServiceHttpException("No event is being organized by this user", HttpStatus.NOT_FOUND);
+        }
+
+        return eventMapper.toDTO(user.getOrganizedEvent());
+    }
+
+
+
+    private User getCurrentUser() {
+        return Optional.ofNullable(SecurityUtils.getUserId())
+                .flatMap(userRepository::findById)
+                .orElseThrow(() -> new IllegalStateException("User must be logged in."));
+    }
+
+    private EventCategory parseCategory(String categoryStr) {
+        try {
+            return EventCategory.valueOf(categoryStr);
+        } catch (IllegalArgumentException | NullPointerException e) {
+            throw new ServiceHttpException("Invalid event category.", HttpStatus.BAD_REQUEST);
+        }
+    }
+
+    private EventVisibility parseVisibility(String visibilityStr) {
+        try {
+            return EventVisibility.valueOf(
+                    Optional.ofNullable(visibilityStr).orElse("PUBLIC")
+            );
+        } catch (IllegalArgumentException e) {
+            throw new ServiceHttpException("Invalid event visibility.", HttpStatus.BAD_REQUEST);
+        }
     }
 
 }
