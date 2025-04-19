@@ -14,7 +14,8 @@
 //@Slf4j
 //public class UserJoinEventOrchestrator {
 //
-//    private final KafkaTemplate<String, Object> kafkaTemplate;
+//    @Resource
+//    private SecureKafkaTemplate kafkaTemplate;
 //
 //    @KafkaListener(topics = "join-validated-event", groupId = "orchestrator-service")
 //    public void onJoinValidated(JoinValidatedEvent event) {

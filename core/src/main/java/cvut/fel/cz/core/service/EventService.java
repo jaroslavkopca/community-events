@@ -1,14 +1,15 @@
 package cvut.fel.cz.core.service;
 
 import cz.cvut.fel.infrastructure.dto.model.EventDTO;
+import cz.cvut.fel.infrastructure.dto.request.EventCreateRequest;
 import java.util.List;
 
 public interface EventService {
 
-    EventDTO createEvent(EventDTO eventDTO);
+    EventDTO createEvent(EventCreateRequest req);
     EventDTO getEventById(Long eventId);
     List<EventDTO> getAllEvents();
     void updateEvent(EventDTO eventDTO);
     void deleteEvent(EventDTO eventDTO);
-
+    EventDTO getOrganizedEvent(Long userId);
 }

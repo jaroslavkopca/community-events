@@ -41,4 +41,8 @@ public class User extends AbstractUser {
     @Transient
     private Location location;
 
+    public boolean isOrganizing() {
+        return organizedEvent != null;
+    }
+
 }

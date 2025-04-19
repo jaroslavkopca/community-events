@@ -1,4 +1,4 @@
-package cz.cvut.fel.infrastructure.config;
+package cz.cvut.fel.infrastructure.kafka.config;
 
 import java.util.HashMap;
 import java.util.Map;

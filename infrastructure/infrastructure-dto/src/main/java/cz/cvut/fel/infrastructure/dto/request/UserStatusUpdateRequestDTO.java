@@ -11,4 +11,10 @@ public class UserStatusUpdateRequestDTO {
     private Double latitude;
     private Double longitude;
 
+    public UserStatusUpdateRequestDTO(String status, Double latitude, Double longitude) {
+        this.status = status;
+        this.latitude = latitude;
+        this.longitude = longitude;
+    }
+
 }

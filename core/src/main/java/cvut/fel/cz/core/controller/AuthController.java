@@ -20,7 +20,6 @@ public class AuthController {
 
     @Resource
     private UserService userService;
-
     @Resource
     private RequestHandler requestHandler;
 

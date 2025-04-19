@@ -11,10 +11,10 @@ class SseService {
     /**
      * Subscribe to a topic via SSE using Authorization header.
      */
-    async subscribe(topic, callback) {
+    async subscribe(prefix, topic, callback) {
         const authStore = useAuthStore()
-
         const token = authStore.token
+
         if (!token) {
             console.warn(`[SSE] No token available for topic ${topic}`)
             return
@@ -23,7 +23,7 @@ class SseService {
         if (this.controllers.has(topic)) return
 
         const encodedTopic = encodeURIComponent(topic)
-        const url = `${GATEWAY_BASE_URL}/api/map/updates/stream?topic=${encodedTopic}`
+        const url = `${GATEWAY_BASE_URL}/api/${prefix}/stream?topic=${encodedTopic}`
 
         const controller = new AbortController()
         const signal = controller.signal
@@ -31,30 +31,33 @@ class SseService {
         const decoder = new TextDecoder()
         let buffer = ''
 
-        fetch(url, {
-            method: 'GET',
-            headers: {
-                'Authorization': `Bearer ${token}`,
-                'Accept': 'text/event-stream'
-            },
-            signal
-        }).then(response => {
+        try {
+            const response = await fetch(url, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                },
+                signal,
+            })
+
             if (!response.ok) {
                 console.warn(`[SSE] Failed to connect to ${topic}: ${response.status}`)
                 return
             }
 
-            console.log(`[SSE] Connected to ${topic}`)
+            console.log(`[SSE] Connected to ${topic} via fetch()`)
 
             const reader = response.body.getReader()
 
-            const read = () => {
-                reader.read().then(({ value, done }) => {
-                    if (done) return
+            const read = async () => {
+                while (true) {
+                    const { value, done } = await reader.read()
+                    if (done) break
+
                     buffer += decoder.decode(value, { stream: true })
 
                     let lines = buffer.split('\n')
-                    buffer = lines.pop() // incomplete
+                    buffer = lines.pop() // keep last partial line
 
                     for (const line of lines) {
                         if (line.startsWith('data:')) {
@@ -66,19 +69,20 @@ class SseService {
                             }
                         }
                     }
+                }
 
-                    read()
-                })
+                console.log(`[SSE] Disconnected from ${topic}`)
             }
 
             read()
-        }).catch(err => {
-            console.warn(`[SSE] Error on ${topic}`, err)
-        })
-
-        this.controllers.set(topic, controller)
-        this.listeners.set(topic, new Set([callback]))
+            this.controllers.set(topic, controller)
+            this.listeners.set(topic, new Set([callback]))
+        } catch (err) {
+            console.warn(`[SSE] Error connecting to ${topic}`, err)
+        }
     }
+
+
 
     unsubscribe(topic, callback) {
         const set = this.listeners.get(topic)

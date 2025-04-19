@@ -36,6 +36,7 @@ public class WebFluxSecurityConfig {
                 .cors(Customizer.withDefaults())
                 .csrf(csrf -> csrf.disable())
                 .authorizeExchange(exchanges -> exchanges
+                        .pathMatchers("/api/sse/**").authenticated()
                         .pathMatchers("/api/core/auth/login").permitAll()
                         .anyExchange().permitAll()
                 )

@@ -1,5 +1,6 @@
 package cvut.fel.cz.core.model;
 
+import cvut.fel.cz.core.model.enums.EventCategory;
 import cvut.fel.cz.core.model.enums.EventStatus;
 import cvut.fel.cz.core.model.enums.EventVisibility;
 import jakarta.persistence.CascadeType;
@@ -8,14 +9,12 @@ import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
-import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
@@ -54,8 +53,6 @@ public class Event {
     )
     private List<User> participants;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "event_category_id")
     private EventCategory eventCategory;
 
     @Enumerated(EnumType.STRING)

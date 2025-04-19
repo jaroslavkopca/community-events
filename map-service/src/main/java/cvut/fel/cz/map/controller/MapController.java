@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 @RestController
 @RequestMapping
@@ -50,11 +49,6 @@ public class MapController {
                 .handle(() -> mapService.getNearbyEvents(lat, lng, radiusKm))
                 .error("map.visible.events.fetch.failure")
                 .success("map.visible.events.fetch.success", Function.identity());
-    }
-
-    @GetMapping("/updates/stream")
-    public SseEmitter streamUpdates(@RequestParam String topic) {
-        return emitterPool.subscribe(topic);
     }
 
 }

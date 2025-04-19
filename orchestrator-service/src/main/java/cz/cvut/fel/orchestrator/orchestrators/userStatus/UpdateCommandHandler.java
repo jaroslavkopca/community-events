@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class UpdateMapCommandHandler {
+public class UpdateCommandHandler {
 
     private final RestClientFactory restClient;
 
@@ -20,13 +20,12 @@ public class UpdateMapCommandHandler {
 //    @Retryable(value = Exception.class, maxAttempts = 3, backoff = @Backoff(delay = 2000, multiplier = 2))
     public void handleUpdateMap(UserStatusUpdatedEvent event) {
         ServiceResponse<Void> response = restClient.post("/api/map/visibility/user", event.userDTO(), Void.class);
-        log.info("✅ Map updated for user {}: {}", event.userDTO().getId(), response.getHttpStatus());
+        log.info("Map updated for user {}: {}", event.userDTO().getId(), response.getHttpStatus());
     }
 
     @Recover
     public void recoverMap(Exception e, UserStatusUpdatedEvent event) {
-        log.error("❌ Map update failed for user {} after retries: {}", event.userDTO().getId(), e.getMessage());
-        // Optionally emit "update-map-failed" or compensation command
+        log.error("Map update failed for user {} after retries: {}", event.userDTO().getId(), e.getMessage());
     }
 
 }
