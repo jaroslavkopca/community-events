@@ -53,7 +53,7 @@ public class Event {
     )
     private List<User> participants;
 
-    private EventCategory eventCategory;
+    private EventCategory category;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

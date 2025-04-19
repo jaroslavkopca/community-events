@@ -1,6 +1,7 @@
 package cvut.fel.cz.core.service;
 
 import cvut.fel.cz.core.model.Location;
+import cvut.fel.cz.core.model.User;
 import cvut.fel.cz.core.model.enums.UserRole;
 import cz.cvut.fel.infrastructure.dto.model.UserDTO;
 import cz.cvut.fel.infrastructure.dto.request.LoginRequestDTO;
@@ -30,6 +31,8 @@ public interface UserService {
 
     List<UserRole> getUserRoles(Long userId);
 
-    void markUserAsOrganizer(Long userId, Location location);
+    void markUserAsOrganizer(User user, Location location);
+
+    void markUserAsUser(User user);
 
 }

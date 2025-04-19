@@ -2,12 +2,14 @@ package cz.cvut.fel.infrastructure.dto.model;
 
 import java.util.List;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 public class EventDTO {
 
     private Long id;
@@ -17,7 +19,7 @@ public class EventDTO {
     private Double longitude;
     private Long organizerId;
     private List<Long> participantIds;
-    private String eventCategory;
+    private String category;
     private String status;
     private String eventVisibility;
 

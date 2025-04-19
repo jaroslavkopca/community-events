@@ -10,6 +10,7 @@ import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.util.function.Function;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -61,10 +62,11 @@ public class EventController {
                 .success("event.update.success", r -> null);
     }
 
-    @DeleteMapping
-    public ServiceResponse<Void> deleteEvent(@RequestBody EventDTO dto) {
+    @PreAuthorize("hasRole('ORGANIZER')")
+    @DeleteMapping("/{id}")
+    public ServiceResponse<Void> deleteEvent(@PathVariable Long id) {
         return requestHandler.handle(() -> {
-                    eventService.deleteEvent(dto);
+                    eventService.deleteEvent(id);
                     return null;
                 })
                 .error("event.delete.failure")

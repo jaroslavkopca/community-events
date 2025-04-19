@@ -1,48 +1,40 @@
 <template>
-  <div class="modal-overlay" @click.self="onClose">
-    <div class="modal">
-      <header class="modal-header">
-        <h2>Manage Event</h2>
-        <button class="close-btn" @click="$emit('close')">✖</button>
-      </header>
-
-      <section class="modal-body">
-        <!-- Editable Event Info -->
-        <div class="form-group">
-          <label>Title:</label>
-          <input v-model="editableEvent.title" :readonly="!editMode" />
-        </div>
-
-        <div class="form-group">
-          <label>Description:</label>
-          <textarea v-model="editableEvent.description" :readonly="!editMode" />
-        </div>
-
-        <!-- Participants -->
-        <div class="participants">
-          <h3>Participants ({{ event.participants?.length || 0 }})</h3>
-          <ul>
-            <li v-for="p in event.participants" :key="p.id">
-              {{ p.name || p.username }}
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <footer class="modal-footer">
-        <button @click="toggleEditMode">
-          {{ editMode ? 'Cancel Edit' : 'Edit' }}
-        </button>
-        <button v-if="editMode" @click="saveChanges" class="save-btn">Save</button>
-        <button class="cancel-btn" @click="cancelEvent">Cancel Event</button>
-      </footer>
+  <BaseModal :key="event?.id" title="Manage Event" @close="$emit('close')">
+  <LoadingSpinner v-if="loading" />
+    <div v-else-if="event">
+      <TextInput label="Title" v-model="editableEvent.title" :readonly="!editMode" />
+      <TextArea label="Description" v-model="editableEvent.description" :readonly="!editMode" />
+      <ParticipantList :participants="event.participants" />
     </div>
-  </div>
+
+    <div v-else>
+      <p class="error">Failed to load organizer event.</p>
+    </div>
+
+    <template #footer v-if="event">
+      <p v-if="cancelError" class="error">{{ cancelError }}</p>
+      <SecondaryButton @click="toggleEditMode">
+        {{ editMode ? 'Cancel Edit' : 'Edit' }}
+      </SecondaryButton>
+      <PrimaryButton v-if="editMode" @click="saveChanges">Save</PrimaryButton>
+      <DangerButton :disabled="loading" @click="cancelEventHandler">
+        {{ loading ? 'Deleting...' : 'Delete Event' }}
+      </DangerButton>
+    </template>
+  </BaseModal>
 </template>
 
 <script setup>
-import {reactive, ref, watch} from 'vue'
-import api from '@/auth/axios.js'
+import { reactive, ref, watch, onMounted } from 'vue'
+import BaseModal from '@/components/shared/BaseModal.vue'
+import TextInput from '@/components/inputs/TextInput.vue'
+import TextArea from '@/components/inputs/TextArea.vue'
+import ParticipantList from '@/components/ui/ParticipantList.vue'
+import PrimaryButton from '@/components/buttons/PrimaryButton.vue'
+import SecondaryButton from '@/components/buttons/SecondaryButton.vue'
+import DangerButton from '@/components/buttons/DangerButton.vue'
+import LoadingSpinner from '@/components/shared/LoadingSpinner.vue'
+import { getOrganizerEvent, updateEvent, deleteEvent } from '@/services/eventService.js'
 
 const props = defineProps({
   event: Object,
@@ -50,15 +42,36 @@ const props = defineProps({
   onUpdated: Function
 })
 
+const event = ref(props.event ?? null)
 const editMode = ref(false)
+const loading = ref(false)
+
+const cancelError = ref('')
+
 const editableEvent = reactive({
-  title: props.event.title,
-  description: props.event.description
+  title: '',
+  description: ''
 })
 
-watch(() => props.event, (newEvent) => {
-  editableEvent.title = newEvent.title
-  editableEvent.description = newEvent.description
+watch(() => event.value, (e) => {
+  if (e) {
+    editableEvent.title = e.title
+    editableEvent.description = e.description
+  }
+})
+
+onMounted(async () => {
+  if (!event.value) {
+    loading.value = true
+    try {
+      const res = await getOrganizerEvent()
+      event.value = res.data.payload
+    } catch (err) {
+      console.error('Failed to load organizer event:', err)
+    } finally {
+      loading.value = false
+    }
+  }
 })
 
 function toggleEditMode() {
@@ -67,11 +80,11 @@ function toggleEditMode() {
 
 async function saveChanges() {
   try {
-    const res = await api.patch(`/api/core/events/${props.event.id}`, {
+    const res = await updateEvent(event.value.id, {
       title: editableEvent.title,
       description: editableEvent.description
     })
-
+    event.value = res.data.payload
     editMode.value = false
     props.onUpdated?.(res.data.payload)
   } catch (err) {
@@ -79,103 +92,51 @@ async function saveChanges() {
   }
 }
 
-async function cancelEvent() {
+async function cancelEventHandler() {
+  if (loading.value) return
+  console.log('Cancel clicked')
+  cancelError.value = ''
+  loading.value = true
+
   try {
-    await api.patch(`/api/core/events/${props.event.id}/cancel`)
+    await deleteEvent(event.value.id)
     props.onUpdated?.()
     props.onClose()
-  } catch (err) {
-    console.error('Failed to cancel event:', err)
+  } catch (error) {
+    const res = error?.response?.data
+    const fallback = 'Failed to delete event'
+    cancelError.value = res?.messages?.at(-1)?.message || fallback
+  } finally {
+    loading.value = false
   }
 }
+
+// async function cancelEventHandler() {
+//   if (loading.value) return
+//   loading.value = true
+//   cancelError.value = ''
+//
+//   try {
+//     await deleteEvent(event.value.id)
+//     props.onUpdated?.()
+//     props.onClose()
+//   } catch (error) {
+//     const res = error?.response?.data
+//     const fallback = 'Failed to delete event'
+//     cancelError.value = res?.messages?.at(-1)?.message || fallback
+//   } finally {
+//     loading.value = false
+//   }
+// }
+
+
 </script>
 
 <style scoped>
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.4);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 999;
-}
-
-.modal {
-  background: white;
-  padding: 1.5rem;
-  width: 400px;
-  border-radius: 12px;
-  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.25);
-}
-
-.modal-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.close-btn {
-  background: none;
-  border: none;
-  font-size: 20px;
-  cursor: pointer;
-}
-
-.modal-body {
-  margin-top: 1rem;
-}
-
-.form-group {
-  margin-bottom: 1rem;
-}
-
-input,
-textarea {
-  width: 100%;
-  padding: 0.4rem;
-  border: 1px solid #ccc;
-  border-radius: 6px;
+.error {
+  color: red;
   font-size: 14px;
-}
-
-.participants ul {
-  list-style: none;
-  padding: 0;
-  margin: 0.5rem 0 0;
-}
-
-.participants li {
-  background: #f5f5f5;
-  padding: 0.4rem 0.6rem;
-  border-radius: 4px;
-  margin-bottom: 0.4rem;
-}
-
-.modal-footer {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 1.2rem;
-}
-
-.save-btn {
-  background: #4caf50;
-  color: white;
-  padding: 0.5rem 1rem;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-.cancel-btn {
-  background: #e53935;
-  color: white;
-  padding: 0.5rem 1rem;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
+  text-align: center;
+  margin-top: 1rem;
 }
 </style>

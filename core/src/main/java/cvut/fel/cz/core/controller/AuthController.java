@@ -9,6 +9,7 @@ import cz.cvut.fel.infrastructure.request.response.ServiceResponse;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
 import java.util.function.Function;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -23,6 +24,7 @@ public class AuthController {
     @Resource
     private RequestHandler requestHandler;
 
+    @PreAuthorize("hasAuthority('SCOPE_internal')")
     @PostMapping("/authenticateUser")
     public ServiceResponse<?> validateLogin(@RequestBody LoginRequestDTO request) {
         return requestHandler

@@ -11,12 +11,20 @@
 </template>
 
 <script setup>
-import {ref} from "vue";
+import {onMounted, ref} from "vue";
 import TopBar from "@/components/layout/TopBar.vue";
 import BottomNav from "@/components/layout/BottomNav.vue";
 import CityMap from "@/components/map/CityMap.vue";
+import UserUpdateService from "@/services/UserUpdateService.js";
+import TokenUpdateService from "@/services/TokenUpdateService.js";
 
 const mapRef = ref(null)
+
+onMounted(() => {
+  UserUpdateService.start()
+  TokenUpdateService.start()
+})
+
 </script>
 
 <style scoped>

@@ -10,13 +10,17 @@ import cvut.fel.cz.core.model.enums.EventVisibility;
 import cvut.fel.cz.core.model.enums.UserRole;
 import cvut.fel.cz.core.repository.EventRepository;
 import cvut.fel.cz.core.repository.UserRepository;
+import cvut.fel.cz.core.service.security.PermissionChecker;
 import cz.cvut.fel.infrastructure.dto.kafka.events.EventCreatedEvent;
+import cz.cvut.fel.infrastructure.dto.kafka.events.EventDeletedEvent;
 import cz.cvut.fel.infrastructure.dto.model.EventDTO;
 import cz.cvut.fel.infrastructure.dto.request.EventCreateRequest;
 import cz.cvut.fel.infrastructure.dto.utils.SecurityUtils;
 import cz.cvut.fel.infrastructure.kafka.template.SecureKafkaTemplate;
 import cz.cvut.fel.infrastructure.request.exception.ServiceHttpException;
+import cz.cvut.fel.infrastructure.request.exception.UnauthorizedException;
 import jakarta.annotation.Resource;
+import jakarta.transaction.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -36,13 +40,14 @@ public class EventServiceImpl implements EventService {
     private EventMapper eventMapper;
     @Resource
     private SecureKafkaTemplate secureKafkaTemplate;
+    @Resource
+    private PermissionChecker permissionChecker;
 
     @Override
+    @Transactional
     public EventDTO createEvent(EventCreateRequest req) {
         User organizer = getCurrentUser();
-        if (organizer.isOrganizing()) {
-            throw new IllegalStateException("You are already organizing an event.");
-        }
+        permissionChecker.requireRole(UserRole.USER);
 
         EventCategory category = parseCategory(req.getEventCategory());
         EventVisibility visibility = parseVisibility(req.getEventVisibility());
@@ -50,16 +55,16 @@ public class EventServiceImpl implements EventService {
         Event event = new Event();
         event.setTitle(req.getTitle());
         event.setDescription(req.getDescription());
-        event.setEventCategory(category);
+        event.setCategory(category);
         event.setLocation(new Location(req.getLatitude(), req.getLongitude()));
         event.setEventStatus(EventStatus.CREATED);
         event.setEventVisibility(visibility);
         event.setParticipants(new ArrayList<>());
         event.setOrganizer(organizer);
-        organizer.setOrganizedEvent(event);
         eventRepository.save(event);
 
-        userService.markUserAsOrganizer(organizer.getId(), event.getLocation());
+        organizer.setOrganizedEvent(event);
+        userService.markUserAsOrganizer(organizer, event.getLocation());
 
         secureKafkaTemplate.send("event-created", new EventCreatedEvent(eventMapper.toDTO(event)));
 
@@ -87,8 +92,26 @@ public class EventServiceImpl implements EventService {
     }
 
     @Override
-    public void deleteEvent(EventDTO eventDTO) {
-        eventRepository.deleteById(eventDTO.getId());
+    @Transactional
+    public void deleteEvent(Long eventId) {
+        User organizer = userRepository.findByIdForUpdate(getCurrentUser().getId())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        Event event = eventRepository.findById(eventId)
+                .orElseThrow(() -> new RuntimeException("Event not found"));
+
+        permissionChecker.requireRole(UserRole.ORGANIZER);
+
+        // Update user status
+        userService.markUserAsUser(organizer);
+
+        eventRepository.delete(event);
+        // Send kafka message last
+        secureKafkaTemplate.send("event-deleted",
+                new EventDeletedEvent(EventDTO.builder()
+                        .id(eventId)
+                        .status(EventStatus.DELETED.name())
+                        .build()));
     }
 
     @Override
@@ -96,9 +119,7 @@ public class EventServiceImpl implements EventService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ServiceHttpException("User not found", HttpStatus.NOT_FOUND));
 
-        if (!user.getRoles().contains(UserRole.ORGANIZER)) {
-            throw new ServiceHttpException("User is not an organizer", HttpStatus.BAD_REQUEST);
-        }
+        permissionChecker.requireRole(UserRole.ORGANIZER);
 
         if (user.getOrganizedEvent() == null) {
             throw new ServiceHttpException("No event is being organized by this user", HttpStatus.NOT_FOUND);

@@ -37,7 +37,6 @@ public class WebFluxSecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authorizeExchange(exchanges -> exchanges
                         .pathMatchers("/api/sse/**").authenticated()
-                        .pathMatchers("/api/core/auth/login").permitAll()
                         .anyExchange().permitAll()
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2

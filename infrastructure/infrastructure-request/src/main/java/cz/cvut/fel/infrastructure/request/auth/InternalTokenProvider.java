@@ -4,6 +4,7 @@ import jakarta.annotation.Resource;
 import java.time.Instant;
 import java.util.Map;
 import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -19,6 +20,7 @@ import org.springframework.web.client.RestTemplate;
  * using the client_credentials grant type.
  */
 @Component
+@Slf4j
 public class InternalTokenProvider {
 
     @Resource
@@ -53,6 +55,7 @@ public class InternalTokenProvider {
      * Fetch a fresh access token from the Auth Server using client credentials.
      */
     private void refreshToken() {
+        log.info("Fetching new internal token for clientId={}", clientId);
         HttpHeaders headers = new HttpHeaders();
         headers.setBasicAuth(clientId, clientSecret);
         headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
@@ -68,7 +71,9 @@ public class InternalTokenProvider {
             this.cachedToken = (String) response.getBody().get("access_token");
             int expiresIn = (int) response.getBody().getOrDefault("expires_in", 300);
             this.expiresAt = Instant.now().plusSeconds(expiresIn - 10);
+            log.info("Token acquired, expires in {}s", expiresIn);
         } else {
+            log.error("Failed to fetch token: {}", response);
             throw new IllegalStateException("Failed to fetch access token from " + tokenUri);
         }
     }

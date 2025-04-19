@@ -25,7 +25,7 @@
 <script setup>
   import {ref} from 'vue'
   import {useAuthStore} from '@/auth/auth.js'
-  import api from '@/auth/axios.js'
+  import api from '@/auth/api.js'
 
   const showManualLocation = ref(false)
   const manualLat = ref(null)
