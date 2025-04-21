@@ -21,7 +21,9 @@ public class MapStore {
     private SecureKafkaTemplate secureKafkaTemplate;
 
     public void updateUser(UserDTO user) {
-        boolean visible = "LOOKING".equals(user.getStatus());
+        boolean visible = "PUBLIC".equals(user.getStatus()) &&
+                user.getLatitude() != null && user.getLongitude() != null &&
+                (user.getRoles() != null && !user.getRoles().contains("ORGANIZER"));
         if (visible) {
             visibleUsers.put(user.getId(), user);
         } else {
@@ -29,7 +31,10 @@ public class MapStore {
         }
 
         secureKafkaTemplate.send("community-events.map-updates",
-                new UpdateMessage("USER", "map/users", user));
+                new UpdateMessage("USER", "map/users", Map.of(
+                        "user", user,
+                        "visible", visible))
+        );
     }
 
     public void updateEvent(EventDTO event) {
@@ -42,7 +47,9 @@ public class MapStore {
 
         // TODO Make it send less data.
         secureKafkaTemplate.send("community-events.map-updates",
-                new UpdateMessage("EVENT", "map/events", event));
+                new UpdateMessage("EVENT", "map/events", Map.of(
+                        "event", event,
+                        "visible", visible)));
     }
 
     public Collection<UserDTO> getVisibleUsers() {

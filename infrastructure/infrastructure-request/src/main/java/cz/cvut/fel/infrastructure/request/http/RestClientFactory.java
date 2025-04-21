@@ -48,6 +48,11 @@ public class RestClientFactory implements RestClient {
     }
 
     @Override
+    public <T> ServiceResponse<T> patch(String url, Object body, Class<T> responseClass) {
+        return exchange(url, HttpMethod.PATCH, body, TypeReferenceUtils.serviceResponseType(responseClass));
+    }
+
+    @Override
     public void delete(String url) {
         HttpEntity<Void> entity = new HttpEntity<>(createHeaders());
         restTemplate.exchange(gatewayUrl + url, HttpMethod.DELETE, entity, Void.class);

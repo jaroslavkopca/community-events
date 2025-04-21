@@ -10,6 +10,7 @@ import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.util.function.Function;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -78,6 +79,17 @@ public class UserController {
         .success("user.status.updated", r-> null);
     }
 
-
+    @PreAuthorize("hasAuthority('SCOPE_internal')")
+    @PatchMapping("/status/{id}")
+    public ServiceResponse<?> updateStatusInternal(
+            @PathVariable Long id,
+            @RequestBody UserStatusUpdateRequestDTO request) {
+        return requestHandler.handle(() -> {
+                    userService.updateUserStatus(id, request);
+                    return null;
+                })
+                .error("user.status.failure")
+                .success("user.status.updated", r-> null);
+    }
 
 }

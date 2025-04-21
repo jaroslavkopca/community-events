@@ -2,7 +2,6 @@
   <header class="top-bar">
     <MenuButton @toggle="toggleMenu" />
     <h1 class="app-name">Community Events</h1>
-    <button class="profile-btn" @click="goToProfile">👤</button>
   </header>
 </template>
 
@@ -11,10 +10,6 @@
   import {useRouter} from 'vue-router'
 
   const router = useRouter()
-
-  const goToProfile = () => {
-    router.push('/profile')
-  }
 
   const toggleMenu = () => {
     console.log('Menu toggled')

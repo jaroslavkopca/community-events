@@ -20,6 +20,7 @@ public class SseTopicBroadcaster {
         );
         try {
             sink.tryEmitNext(payload);
+            log.info("[SSE] Emitted to topic '{}': {}", topic, payload);
         } catch (Exception e) {
             log.warn("[SSE] Failed to emit to topic '{}': {}", topic, e.getMessage());
         }

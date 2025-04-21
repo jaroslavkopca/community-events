@@ -1,6 +1,7 @@
 package cvut.fel.cz.authserver.utils;
 
 import cz.cvut.fel.infrastructure.dto.request.LoginRequestDTO;
+import cz.cvut.fel.infrastructure.dto.request.UserStatusUpdateRequestDTO;
 import cz.cvut.fel.infrastructure.dto.response.AuthenticatedUserDTO;
 import cz.cvut.fel.infrastructure.request.exception.UnauthorizedException;
 import cz.cvut.fel.infrastructure.request.http.RestClientFactory;
@@ -41,4 +42,32 @@ public class CoreAuthClient {
         }
     }
 
+    public AuthenticatedUserDTO getUserPrincipal(Long userId) {
+        try {
+            ServiceResponse<AuthenticatedUserDTO> response =
+                    restClient.get("/api/core/auth/user/" + userId, AuthenticatedUserDTO.class);
+
+            if (response != null && response.isSuccess() && response.getPayload() != null) {
+                return response.getPayload();
+            }
+
+            throw new UnauthorizedException("Unable to retrieve user principal");
+        } catch (Exception ex) {
+            throw new UnauthorizedException("Fetching user principal failed: " + ex.getMessage(), ex);
+        }
+    }
+
+    public void logoutUser(Long userId) {
+        try {
+            ServiceResponse<?> response = restClient.patch("/api/core/users/status/" + userId,
+                    new UserStatusUpdateRequestDTO("OFFLINE", null, null),
+                    Void.class);
+
+            if (response == null || !response.isSuccess()) {
+                throw new UnauthorizedException("Unable to logout user");
+            }
+        } catch (Exception ex) {
+            throw new UnauthorizedException("Logout failed: " + ex.getMessage(), ex);
+        }
+    }
 }

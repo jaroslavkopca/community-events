@@ -1,6 +1,5 @@
 package cz.cvut.fel.infrastructure.dto.response;
 
-import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
@@ -10,10 +9,9 @@ import lombok.Data;
 @Data
 @AllArgsConstructor
 public class TokenResponseDTO {
-    
+
     private String access_token;
     private String token_type;
     private int expires_in;
-    private List<String> roles;
 
 }

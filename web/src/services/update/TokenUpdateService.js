@@ -15,16 +15,10 @@ class TokenUpdateService {
             const newToken = payload.token
             if (!newToken) return
 
-            console.log('🔐 Received new access token via SSE')
-
             try {
-                const decoded = jwtDecode(newToken)
-                auth.token = newToken
-                localStorage.setItem('token', newToken)
-                auth.role = decoded.roles?.[0] || null
-                localStorage.setItem('role', auth.role)
+                auth.setNewToken(newToken)
             } catch (e) {
-                console.error('❌ Failed to process new token:', e)
+                console.error('Failed to process new token:', e)
             }
         })
     }

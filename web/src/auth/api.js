@@ -2,7 +2,7 @@ import axios from 'axios'
 import {useAuthStore} from '@/auth/auth.js'
 
 const api = axios.create({
-    baseURL: 'http://localhost:8085/api',
+    baseURL: 'http://localhost:8085',
     withCredentials: true
 })
 

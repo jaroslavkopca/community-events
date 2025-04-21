@@ -35,7 +35,7 @@ public class LoginController {
     }
 
     @PostMapping("/logout")
-    public ServiceResponse<Void> logout(HttpServletRequest request, HttpServletResponse response) {
+    public ServiceResponse<?> logout(HttpServletRequest request, HttpServletResponse response) {
         return requestHandler.handle(() -> {
                     authService.logout(request, response);
                     return null;

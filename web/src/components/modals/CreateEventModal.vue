@@ -33,14 +33,14 @@
 </template>
 
 <script setup>
-import { reactive, ref } from 'vue'
-import { object, string } from 'yup'
-import BaseModal from '@/components/shared/BaseModal.vue'
+import {reactive, ref} from 'vue'
+import {object, string} from 'yup'
+import BaseModal from '@/components/modals/BaseModal.vue'
 import FormButton from '@/components/buttons/FormButton.vue'
 import TextInput from '@/components/inputs/TextInput.vue'
 import TextArea from '@/components/inputs/TextArea.vue'
 import SelectInput from '@/components/inputs/SelectInput.vue'
-import { createEvent } from '@/services/eventService.js'
+import {createEvent} from '@/services/EventService.js'
 
 const emit = defineEmits(['close'])
 const props = defineProps({ lat: Number, lng: Number })
@@ -70,6 +70,7 @@ const schema = object({
 })
 
 const submit = async () => {
+  if (isSubmitting.value) return
   Object.keys(errors).forEach(key => (errors[key] = ''))
   submitError.value = ''
 

@@ -8,56 +8,68 @@ class SseService {
         this.listeners = new Map()
     }
 
-    /**
-     * Subscribe to a topic via SSE using Authorization header.
-     */
-    async subscribe(prefix, topic, callback) {
+    async subscribe(prefix, topic, callback, retryDelay = 3000) {
         const authStore = useAuthStore()
         const token = authStore.token
 
         if (!token) {
-            console.warn(`[SSE] No token available for topic ${topic}`)
+            console.warn(`[SSE] No token for topic ${topic}`)
             return
         }
+
+        if (!this.listeners.has(topic)) {
+            this.listeners.set(topic, new Set())
+        }
+        this.listeners.get(topic).add(callback)
 
         if (this.controllers.has(topic)) return
 
         const encodedTopic = encodeURIComponent(topic)
         const url = `${GATEWAY_BASE_URL}/api/${prefix}/stream?topic=${encodedTopic}`
 
-        const controller = new AbortController()
-        const signal = controller.signal
+        const connect = async () => {
+            const controller = new AbortController()
+            const signal = controller.signal
+            this.controllers.set(topic, controller)
 
-        const decoder = new TextDecoder()
-        let buffer = ''
+            const decoder = new TextDecoder()
+            let buffer = ''
 
-        try {
-            const response = await fetch(url, {
-                method: 'GET',
-                headers: {
-                    'Authorization': `Bearer ${token}`,
-                },
-                signal,
-            })
+            try {
+                const response = await fetch(url, {
+                    method: 'GET',
+                    headers: {
+                        Authorization: `Bearer ${authStore.token}`,
+                    },
+                    signal,
+                })
 
-            if (!response.ok) {
-                console.warn(`[SSE] Failed to connect to ${topic}: ${response.status}`)
-                return
-            }
+                if (!response.ok) {
+                    console.warn(`[SSE] Failed to connect to ${topic}: ${response.status}`)
+                    this.controllers.delete(topic)
+                    return
+                }
 
-            console.log(`[SSE] Connected to ${topic} via fetch()`)
+                console.log(`[SSE] Connected to ${topic}`)
 
-            const reader = response.body.getReader()
+                const reader = response.body.getReader()
 
-            const read = async () => {
                 while (true) {
-                    const { value, done } = await reader.read()
+                    const { value, done } = await reader.read().catch(err => {
+                        if (err.name === 'AbortError') {
+                            console.log(`[SSE] Stream aborted for ${topic}`)
+                        } else {
+                            console.error(`[SSE] Read error on ${topic}:`, err)
+                        }
+                        return { done: true }
+                    })
+
                     if (done) break
+                    if (!value) continue
 
                     buffer += decoder.decode(value, { stream: true })
-
-                    let lines = buffer.split('\n')
-                    buffer = lines.pop() // keep last partial line
+                    const lines = buffer.split('\n')
+                    buffer = lines.pop() // preserve incomplete line
 
                     for (const line of lines) {
                         if (line.startsWith('data:')) {
@@ -70,18 +82,24 @@ class SseService {
                         }
                     }
                 }
-
+            } catch (err) {
+                if (err.name !== 'AbortError') {
+                    console.warn(`[SSE] Connection error for ${topic}:`, err)
+                }
+            } finally {
                 console.log(`[SSE] Disconnected from ${topic}`)
+
+                // Reconnect unless manually unsubscribed
+                if (this.controllers.has(topic)) {
+                    this.controllers.delete(topic)
+                    console.log(`[SSE] Reconnecting to ${topic} in ${retryDelay}ms`)
+                    setTimeout(() => this.subscribe(prefix, topic, callback, retryDelay), retryDelay)
+                }
             }
-
-            read()
-            this.controllers.set(topic, controller)
-            this.listeners.set(topic, new Set([callback]))
-        } catch (err) {
-            console.warn(`[SSE] Error connecting to ${topic}`, err)
         }
-    }
 
+        connect()
+    }
 
 
     unsubscribe(topic, callback) {
@@ -98,7 +116,11 @@ class SseService {
     }
 
     disconnectAll() {
-        for (const ctrl of this.controllers.values()) ctrl.abort()
+        for (const [topic, controller] of this.controllers.entries()) {
+            console.log(`[SSE] Disconnecting ${topic}`)
+            controller.abort()
+        }
+
         this.controllers.clear()
         this.listeners.clear()
     }

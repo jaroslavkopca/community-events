@@ -1,26 +1,27 @@
 <template>
   <BaseModal :title="user.name" @close="$emit('close')">
-    <div class="avatar-wrapper">
-      <img :src="user.avatarUrl || '/default-avatar.png'" class="avatar" />
+    <div class="modal-body">
+      <UserAvatar :avatar-url="user.avatarUrl" size="64" />
+      <UserStatusTag :status="user.status" />
+
+      <InviteButton @click="invite">Invite to Event</InviteButton>
     </div>
-
-    <p>Status: {{ user.status }}</p>
-
-    <button
-        v-if="canInvite"
-        @click="invite"
-        class="invite-btn"
-    >
-      Invite to Event
-    </button>
   </BaseModal>
 </template>
 
 <script setup>
-import BaseModal from '@/components/shared/BaseModal.vue'
-import { inviteUser } from '@/services/userService.js'
+import {defineEmits, defineProps} from 'vue'
+import BaseModal from '@/components/modals/BaseModal.vue'
+import UserAvatar from '@/components/ui/UserAvatar.vue'
+import UserStatusTag from '@/components/ui/UserStatusTag.vue'
+import {inviteUser} from '@/services/UserService.js'
+import InviteButton from "@/components/buttons/InviteButton.vue";
 
-const props = defineProps({ user: Object, canInvite: Boolean })
+const props = defineProps({
+  user: Object,
+  canInvite: Boolean
+})
+
 const emit = defineEmits(['close'])
 
 const invite = async () => {
@@ -28,30 +29,17 @@ const invite = async () => {
     await inviteUser(props.user.id)
     alert('Invitation sent!')
   } catch (err) {
-    console.error('Failed to invite', err)
+    console.error('Failed to invite user:', err)
   }
 }
 </script>
 
 <style scoped>
-.avatar-wrapper {
-  margin-bottom: 12px;
+.modal-body {
   text-align: center;
 }
-.avatar {
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  border: 2px solid #ffc107;
-}
 .invite-btn {
-  background: #ffc107;
-  padding: 10px;
+  margin-top: 16px;
   width: 100%;
-  border: none;
-  border-radius: 8px;
-  font-weight: bold;
-  margin: 16px 0;
-  cursor: pointer;
 }
 </style>

@@ -1,7 +1,7 @@
-import { reactive, ref } from 'vue'
-import { object, ref as yupRef, string } from 'yup'
-import api from '@/auth/api.js'
-import { useRouter } from 'vue-router'
+import {reactive, ref} from 'vue'
+import {object, ref as yupRef, string} from 'yup'
+import {useRouter} from 'vue-router'
+import {registerUser} from "@/services/UserService.js";
 
 export default function useRegisterForm() {
     const router = useRouter()
@@ -50,7 +50,7 @@ export default function useRegisterForm() {
             await schema.validate(form, { abortEarly: false })
             isSubmitting.value = true
 
-            await api.post('/core/auth/register', form)
+            await registerUser(form)
             router.push('/login')
         } catch (error) {
             if (error.name === 'ValidationError') {

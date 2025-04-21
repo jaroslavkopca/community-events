@@ -11,7 +11,7 @@
 </template>
 
 <script setup>
-import BaseModal from '@/components/shared/BaseModal.vue'
+import BaseModal from '@/components/modals/BaseModal.vue'
 
 const props = defineProps({ event: Object })
 const categoryEmoji = (cat) => ({

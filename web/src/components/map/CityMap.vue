@@ -2,6 +2,13 @@
   <div class="map-wrapper">
     <div id="map" class="map-container"></div>
 
+    <AccountButton
+        :avatar-url="useAuthStore().avatar"
+        :show-status="useAuthStore().status === 'PUBLIC'"
+        @click="openUserAccountModal"
+    />
+    <UserAccountModal v-if="showUserAccountModal" @close="closeUserAccountModal" />
+
     <EventCreateModal
         v-if="showCreateModal"
         :lat="userLat"
@@ -32,15 +39,18 @@
 </template>
 
 <script setup>
-import { useMap } from '@/components/composables/map/useMap.js'
-import { useEventModals } from '@/components/composables/map/useEventModals.js'
+import {useMap} from '@/components/composables/map/useMap.js'
+import {useEventModals} from '@/components/composables/map/useEventModals.js'
 
 import EventCreateModal from '@/components/modals/CreateEventModal.vue'
 import EventInfoModal from '@/components/modals/EventInfoModal.vue'
 import UserInfoModal from '@/components/modals/UserInfoModal.vue'
 import OrganizerEventModal from '@/components/modals/OrganizerEventModal.vue'
 
-import { useAuthStore } from '@/auth/auth.js'
+import {useAuthStore} from '@/auth/auth.js'
+import UserAccountModal from "@/components/modals/UserAccountModal.vue";
+import {useShowUserAccountModal} from "@/components/composables/user/showUserAccountModal.js";
+import AccountButton from "@/components/buttons/AccountButton.vue";
 
 const {
   showCreateModal,
@@ -57,6 +67,12 @@ const {
 } = useEventModals()
 
 const {
+  showUserAccountModal,
+  openUserAccountModal,
+  closeUserAccountModal
+} = useShowUserAccountModal()
+
+const {
   mapRef,
   userLat,
   userLng
@@ -65,7 +81,7 @@ const {
 defineExpose({
   openEventModal: async () => {
     const auth = useAuthStore()
-    if (auth.role === 'ORGANIZER') {
+    if (auth.roles.indexOf('ORGANIZER') !== -1) {
       try {
         openOrganizerModal()
       } catch (err) {
