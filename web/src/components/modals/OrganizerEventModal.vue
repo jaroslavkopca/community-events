@@ -25,8 +25,8 @@
 </template>
 
 <script setup>
-import { reactive, ref, watch, onMounted } from 'vue'
-import BaseModal from '@/components/shared/BaseModal.vue'
+import {onMounted, reactive, ref, watch} from 'vue'
+import BaseModal from '@/components/modals/BaseModal.vue'
 import TextInput from '@/components/inputs/TextInput.vue'
 import TextArea from '@/components/inputs/TextArea.vue'
 import ParticipantList from '@/components/ui/ParticipantList.vue'
@@ -34,7 +34,7 @@ import PrimaryButton from '@/components/buttons/PrimaryButton.vue'
 import SecondaryButton from '@/components/buttons/SecondaryButton.vue'
 import DangerButton from '@/components/buttons/DangerButton.vue'
 import LoadingSpinner from '@/components/shared/LoadingSpinner.vue'
-import { getOrganizerEvent, updateEvent, deleteEvent } from '@/services/eventService.js'
+import {deleteEvent, getOrganizerEvent, updateEvent} from '@/services/EventService.js'
 
 const props = defineProps({
   event: Object,
@@ -94,7 +94,6 @@ async function saveChanges() {
 
 async function cancelEventHandler() {
   if (loading.value) return
-  console.log('Cancel clicked')
   cancelError.value = ''
   loading.value = true
 

@@ -69,8 +69,6 @@ public class DataInitializer {
             if (i == 1) continue;
             User organizer = users.get(i);
 
-            organizer.setOrganizing(true);
-
             Event event = new Event();
             event.setTitle("Event " + (i + 1));
             event.setDescription("Pes pes pes");

@@ -1,9 +1,9 @@
-import { ref, reactive, onMounted, onBeforeUnmount } from 'vue'
+import {onBeforeUnmount, onMounted, reactive, ref} from 'vue'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import SseService from '@/services/sseService.js'
-import { getNearbyEvents, getNearbyUsers } from '@/services/mapService.js'
-import { getEventIcon, getUserAvatarIcon } from '@/components/map/mapIcons.js'
+import {getNearbyEvents, getNearbyUsers} from '@/services/MapService.js'
+import {getEventIcon, getUserAvatarIcon} from '@/components/map/mapIcons.js'
 
 const DEFAULT_LOCATION = { lat: 50.087, lng: 14.421 }
 
@@ -63,19 +63,19 @@ export function useMap(selectedEvent, selectedUser) {
     }
 
     function setupSseListeners() {
-        SseService.subscribe('sse/map', 'map/events', (event) => {
-            if (['ONGOING', 'CREATED'].includes(event.status)) {
-                addOrUpdateEvent(event)
+        SseService.subscribe('sse/map', 'map/events', (res) => {
+            if (res.visible) {
+                addOrUpdateEvent(res.event)
             } else {
-                removeEvent(event.id)
+                removeEvent(res.event.id)
             }
         })
 
-        SseService.subscribe('sse/map', 'map/users', (user) => {
-            if (user.status === 'LOOKING') {
-                addOrUpdateUser(user)
+        SseService.subscribe('sse/map', 'map/users', (res) => {
+            if (res.visible) {
+                addOrUpdateUser(res.user)
             } else {
-                removeUser(user.id)
+                removeUser(res.user.id)
             }
         })
     }

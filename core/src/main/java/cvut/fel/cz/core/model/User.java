@@ -23,9 +23,6 @@ import lombok.Setter;
 @Table(name = "users")
 public class User extends AbstractUser {
 
-    @Column(nullable = false)
-    private boolean isOrganizing = false;
-
     @OneToOne(mappedBy = "organizer", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private Event organizedEvent;
 
@@ -40,9 +37,5 @@ public class User extends AbstractUser {
 
     @Transient
     private Location location;
-
-    public boolean isOrganizing() {
-        return organizedEvent != null;
-    }
 
 }

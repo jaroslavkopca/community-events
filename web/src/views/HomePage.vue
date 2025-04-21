@@ -15,8 +15,8 @@ import {onMounted, ref} from "vue";
 import TopBar from "@/components/layout/TopBar.vue";
 import BottomNav from "@/components/layout/BottomNav.vue";
 import CityMap from "@/components/map/CityMap.vue";
-import UserUpdateService from "@/services/UserUpdateService.js";
-import TokenUpdateService from "@/services/TokenUpdateService.js";
+import UserUpdateService from "@/services/update/UserUpdateService.js";
+import TokenUpdateService from "@/services/update/TokenUpdateService.js";
 
 const mapRef = ref(null)
 

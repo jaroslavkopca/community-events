@@ -8,6 +8,7 @@ import cvut.fel.cz.core.model.enums.EventCategory;
 import cvut.fel.cz.core.model.enums.EventStatus;
 import cvut.fel.cz.core.model.enums.EventVisibility;
 import cvut.fel.cz.core.model.enums.UserRole;
+import cvut.fel.cz.core.model.enums.UserStatus;
 import cvut.fel.cz.core.repository.EventRepository;
 import cvut.fel.cz.core.repository.UserRepository;
 import cvut.fel.cz.core.service.security.PermissionChecker;
@@ -15,6 +16,7 @@ import cz.cvut.fel.infrastructure.dto.kafka.events.EventCreatedEvent;
 import cz.cvut.fel.infrastructure.dto.kafka.events.EventDeletedEvent;
 import cz.cvut.fel.infrastructure.dto.model.EventDTO;
 import cz.cvut.fel.infrastructure.dto.request.EventCreateRequest;
+import cz.cvut.fel.infrastructure.dto.request.UserStatusUpdateRequestDTO;
 import cz.cvut.fel.infrastructure.dto.utils.SecurityUtils;
 import cz.cvut.fel.infrastructure.kafka.template.SecureKafkaTemplate;
 import cz.cvut.fel.infrastructure.request.exception.ServiceHttpException;
@@ -63,8 +65,9 @@ public class EventServiceImpl implements EventService {
         event.setOrganizer(organizer);
         eventRepository.save(event);
 
-        organizer.setOrganizedEvent(event);
-        userService.markUserAsOrganizer(organizer, event.getLocation());
+        userService.updateUserStatus(organizer, new UserStatusUpdateRequestDTO(UserStatus.ORGANIZING.name(),
+                event.getLocation().getLatitude(), event.getLocation().getLongitude()));
+        userService.updateUserRole(organizer, UserRole.ORGANIZER);
 
         secureKafkaTemplate.send("event-created", new EventCreatedEvent(eventMapper.toDTO(event)));
 
@@ -96,17 +99,18 @@ public class EventServiceImpl implements EventService {
     public void deleteEvent(Long eventId) {
         User organizer = userRepository.findByIdForUpdate(getCurrentUser().getId())
                 .orElseThrow(() -> new RuntimeException("User not found"));
-
         Event event = eventRepository.findById(eventId)
                 .orElseThrow(() -> new RuntimeException("Event not found"));
-
-        permissionChecker.requireRole(UserRole.ORGANIZER);
-
-        // Update user status
-        userService.markUserAsUser(organizer);
-
+        if (!organizer.getOrganizedEvent().getId().equals(eventId) || !permissionChecker.requireRole(UserRole.ORGANIZER)) {
+            throw new UnauthorizedException("User is not organizing this event.");
+        }
         eventRepository.delete(event);
-        // Send kafka message last
+
+        organizer.setOrganizedEvent(null);
+        userService.updateUserStatus(organizer, new UserStatusUpdateRequestDTO(UserStatus.ONLINE.name(),
+                event.getLocation().getLatitude(), event.getLocation().getLongitude()));
+        userService.updateUserRole(organizer, UserRole.USER);
+
         secureKafkaTemplate.send("event-deleted",
                 new EventDeletedEvent(EventDTO.builder()
                         .id(eventId)

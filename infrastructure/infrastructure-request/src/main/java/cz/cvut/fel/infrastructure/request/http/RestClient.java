@@ -51,6 +51,9 @@ public interface RestClient {
      */
     <T> ServiceResponse<T> put(String url, Object body, Class<T> responseClass);
 
+    // TODO comment
+    <T> ServiceResponse<T> patch(String url, Object body, Class<T> responseClass);
+
     /**
      * Send a DELETE request to the given URL.
      *
@@ -58,4 +61,3 @@ public interface RestClient {
      */
     void delete(String url);
 }
-

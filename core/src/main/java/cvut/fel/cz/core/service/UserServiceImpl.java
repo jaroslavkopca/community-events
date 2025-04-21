@@ -2,29 +2,19 @@ package cvut.fel.cz.core.service;
 
 import cvut.fel.cz.core.mapper.RegisterUserMapper;
 import cvut.fel.cz.core.mapper.UserMapper;
-import cvut.fel.cz.core.model.Location;
 import cvut.fel.cz.core.model.User;
 import cvut.fel.cz.core.model.enums.UserRole;
-import cvut.fel.cz.core.model.enums.UserStatus;
 import cvut.fel.cz.core.repository.UserRepository;
-import cvut.fel.cz.core.service.security.TokenService;
-import cz.cvut.fel.infrastructure.dto.kafka.events.UserStatusUpdatedEvent;
-import cz.cvut.fel.infrastructure.dto.kafka.message.UpdateMessage;
 import cz.cvut.fel.infrastructure.dto.model.UserDTO;
 import cz.cvut.fel.infrastructure.dto.request.LoginRequestDTO;
 import cz.cvut.fel.infrastructure.dto.request.RegisterUserRequestDTO;
 import cz.cvut.fel.infrastructure.dto.request.UserStatusUpdateRequestDTO;
 import cz.cvut.fel.infrastructure.dto.response.AuthenticatedUserDTO;
-import cz.cvut.fel.infrastructure.kafka.template.SecureKafkaTemplate;
 import cz.cvut.fel.infrastructure.request.exception.ServiceHttpException;
 import jakarta.annotation.Resource;
 import jakarta.transaction.Transactional;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Collectors;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -41,10 +31,10 @@ public class UserServiceImpl implements UserService {
     private RegisterUserMapper registerUserMapper;
     @Resource
     private PasswordEncoder passwordEncoder;
-    @Resource(name = "secureKafkaTemplate")
-    private SecureKafkaTemplate kafkaTemplate;
     @Resource
-    private TokenService tokenService;
+    private UserStatusService userStatusService;
+    @Resource
+    private UserRoleService userRoleService;
 
     @Override
     public List<UserDTO> getAllUsers(){
@@ -93,62 +83,41 @@ public class UserServiceImpl implements UserService {
         return userRepository.findByUsername(request.getUsername())
                 .filter(user -> passwordEncoder.matches(request.getPassword(), user.getPassword()))
                 .map(user -> new AuthenticatedUserDTO(
-                        user.getId(),
-                        user.getRoles().stream()
-                                .map(Enum::toString)
-                                .collect(Collectors.toList())
+                        user.getId(), null, null, null
                 ))
                 .orElse(null);
     }
 
     @Override
+    public AuthenticatedUserDTO getAuthenticatedUser(Long userId) {
+        return userRepository.findById(userId)
+                .map(user -> new AuthenticatedUserDTO(
+                        user.getId(),
+                        user.getUsername(),
+                        user.getRoles().stream().map(Enum::name).toList(),
+                        user.getStatus().name()
+                ))
+                .orElseThrow(() -> new ServiceHttpException("User not found", HttpStatus.NOT_FOUND));
+    }
+
+    @Override
+    @Transactional
     public void updateUserStatus(Long userId, UserStatusUpdateRequestDTO request) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ServiceHttpException("User not found", HttpStatus.BAD_REQUEST));
-        user.setStatus(UserStatus.valueOf(request.getStatus()));
-
-        if (request.getStatus().equals(UserStatus.ORGANIZING.name())) {
-            if (!user.getRoles().contains(UserRole.ORGANIZER)) {
-                user.setRoles(new ArrayList<>(Collections.singleton(UserRole.ORGANIZER)));
-                user.setOrganizing(true);
-            }
-        } else {
-            if (!user.getRoles().contains(UserRole.USER)) {
-                user.setRoles(new ArrayList<>(Collections.singleton(UserRole.USER)));
-                user.setOrganizing(false);
-                user.setOrganizedEvent(null);
-            }
-        }
-
-        String newAccessToken = tokenService.refreshUserToken(user.getId(), user.getUsername(), user.getRoles());
-
-        userRepository.save(user);
-
-        kafkaTemplate.send("update-map-user", new UserStatusUpdatedEvent(userMapper.toDTO(user), request.getStatus()));
-        kafkaTemplate.send("community-events.client-updates",
-                new UpdateMessage("USER_STATUS", "user/status/" + user.getId(), Map.of(
-                        "id", userId,
-                        "status", user.getStatus().name(),
-                        "role", user.getRoles().getFirst()
-                ))
-        );
-        kafkaTemplate.send("community-events.client-updates",
-                new UpdateMessage("USER_STATUS", "user/token/" + user.getId(), Map.of(
-                        "token" , newAccessToken
-                ))
-        );
+        userStatusService.updateUserStatus(user, request);
     }
 
-    // SHIT naming :)
     @Override
     @Transactional
-    public void markUserAsOrganizer(User user, Location location) {
-        updateUserStatus(user.getId(), new UserStatusUpdateRequestDTO(UserStatus.ORGANIZING.name(), location.getLatitude(), location.getLongitude()));
+    public void updateUserStatus(User user, UserStatusUpdateRequestDTO request) {
+        userStatusService.updateUserStatus(user, request);
     }
+
     @Override
     @Transactional
-    public void markUserAsUser(User user) {
-        updateUserStatus(user.getId(), new UserStatusUpdateRequestDTO(UserStatus.OFFLINE.name(), null, null));
+    public void updateUserRole(User user, UserRole role) {
+        userRoleService.updateUserRole(user, role);
     }
 
     public List<UserRole> getUserRoles(Long userId) {

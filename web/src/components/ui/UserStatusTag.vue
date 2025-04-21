@@ -8,7 +8,7 @@ defineProps({
 })
 
 const statusClass = {
-  LOOKING: 'tag-looking',
+  PUBLIC: 'tag-public',
   ORGANIZING: 'tag-organizing',
   OFFLINE: 'tag-offline'
 }

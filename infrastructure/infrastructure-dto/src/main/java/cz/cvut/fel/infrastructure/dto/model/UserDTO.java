@@ -1,6 +1,7 @@
 package cz.cvut.fel.infrastructure.dto.model;
 
 import jakarta.validation.constraints.NotNull;
+import java.util.List;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -12,7 +13,7 @@ public class UserDTO{
     @NotNull
     private String username;
     private String email;
-    private String role;
+    private List<String> roles;
     private String status;
 
     private Double latitude;

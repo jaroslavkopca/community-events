@@ -1,7 +1,8 @@
 import {defineStore} from 'pinia'
 import api from './api.js'
 import {jwtDecode} from 'jwt-decode'
-import axios from "axios";
+import axios from 'axios'
+import sse from '@/services/SseService.js'
 
 let logoutTimer = null
 
@@ -10,16 +11,12 @@ const authAxios = axios.create({
     withCredentials: true
 })
 
-/**
- * Authentication store for managing access tokens and user session lifecycle.
- *
- * Handles login, logout, token initialization, automatic refresh, and expiration tracking.
- * Uses localStorage to persist access tokens across page reloads.
- */
 export const useAuthStore = defineStore('auth', {
     state: () => ({
         token: localStorage.getItem('token') || null,
-        role: null,
+        userId: null,
+        username: null,
+        roles: null,
         status: null
     }),
 
@@ -33,99 +30,76 @@ export const useAuthStore = defineStore('auth', {
                 return false
             }
         },
-        isOrganizer: (state) => state.role === 'ORGANIZER'
+        isOrganizer: (state) => state.roles?.includes('ORGANIZER')
     },
 
     actions: {
-        setStatus(newStatus) {
-            this.status = newStatus
-        },
-
-        setRole(newRole) {
-            this.role = newRole
-            localStorage.setItem('role', newRole)
-        },
-
-        /**
-         * Authenticate user with credentials and store access token.
-         */
-        async login(username, password) {
-            const res = await authAxios.post('/auth-server/custom/login', { username, password })
-
-            const decoded = jwtDecode(res.data.payload.access_token)
-            this.token = res.data.payload.access_token
-            this.role = decoded.roles[0] || null
-            localStorage.setItem('token', this.token)
-            localStorage.setItem('role', this.role)
-            api.defaults.headers.common['Authorization'] = `Bearer ${this.token}`
+        setNewToken(token) {
+            const decoded = jwtDecode(token)
+            this.token = token
+            this.userId = decoded.userId
+            this.username = decoded.username
+            this.roles = decoded.roles || []
+            this.status = decoded.status || null
+            localStorage.setItem('token', token)
+            api.defaults.headers.common['Authorization'] = `Bearer ${token}`
             this._setAutoRefresh()
             this.startExpiryWatcher()
-
         },
 
-
-        /**
-         * Clear access token from state and storage.
-         * Also sends a logout request to backend to invalidate refresh cookie.
-         */
-        logout() {
+        clearAuthStore() {
             this.token = null
+            this.userId = null
+            this.username = null
+            this.roles = null
+            this.status = null
             localStorage.removeItem('token')
             delete api.defaults.headers.common['Authorization']
-            if (logoutTimer) clearTimeout(logoutTimer)
-
-            authAxios.post('/auth-server/custom/logout', {}, { withCredentials: true }).catch(() => {})
         },
 
-        /**
-         * Initialize authentication state on app startup.
-         *
-         * Attempt to reuse stored token if valid.
-         * If token is missing or expired, attempt to refresh it using cookie.
-         * If refresh fails, log out the user.
-         */
+        async login(username, password) {
+            const res = await authAxios.post('/auth-server/custom/login', { username, password })
+            const accessToken = res.data.payload.access_token
+
+            this.setNewToken(accessToken)
+        },
+
+        logout() {
+            return api.post('/auth-server/custom/logout', {}, { withCredentials: true }).catch(() => {}).finally(() => {
+                sse.disconnectAll()
+                this.clearAuthStore()
+                if (logoutTimer) clearTimeout(logoutTimer)
+            })
+        },
+
         async initialize() {
             const token = localStorage.getItem('token')
-            const role = localStorage.getItem('role')
-
             if (token) {
                 try {
                     const decoded = jwtDecode(token)
                     if (decoded.exp * 1000 > Date.now()) {
-                        this.token = token
-                        this.role = decoded.role || role
-                        api.defaults.headers.common['Authorization'] = `Bearer ${token}`
-                        this._setAutoRefresh()
-                        this.startExpiryWatcher()
+                        this.setNewToken(token)
                         return
                     }
                 } catch {
+                    // corrupted token
                 }
             }
 
             try {
                 await this.refreshAccessToken()
-                this._setAutoRefresh()
-                this.startExpiryWatcher()
-            } catch (er) {
-                this.logout()
+            } catch {
+                console.warn('Failed to refresh token.')
             }
         },
 
-        /**
-         * Request a new access token using the refresh token (stored in HttpOnly cookie).
-         */
         async refreshAccessToken() {
             const res = await authAxios.post('/auth-server/token/refresh', {})
-            this.token = res.data.payload.access_token
-            localStorage.setItem('token', this.token)
-            api.defaults.headers.common['Authorization'] = `Bearer ${this.token}`
-            this._setAutoRefresh()
+            const accessToken = res.data.payload.access_token
+
+            this.setNewToken(accessToken)
         },
 
-        /**
-         * Schedule automatic refresh slightly before token expiration.
-         */
         _setAutoRefresh() {
             if (logoutTimer) clearTimeout(logoutTimer)
             try {
@@ -142,9 +116,6 @@ export const useAuthStore = defineStore('auth', {
             }
         },
 
-        /**
-         * Periodically check token expiration.
-         */
         startExpiryWatcher() {
             setInterval(() => {
                 if (!this.token) return
@@ -170,5 +141,4 @@ export const useAuthStore = defineStore('auth', {
             }, 10_000)
         }
     }
-
 })

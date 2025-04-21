@@ -64,4 +64,10 @@ public class SecurityUtils {
         return null;
     }
 
+    public static boolean isInternalRequest() {
+        Authentication auth = getAuthentication();
+        return auth != null && auth.getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equals("SCOPE_internal"));
+    }
+
 }
