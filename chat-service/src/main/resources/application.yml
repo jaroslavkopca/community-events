@@ -30,7 +30,13 @@ spring:
 
 internal:
   auth:
-    client-id: notification-service
-    client-secret: notify-secret
+    client-id: chat-service
+    client-secret: chat-secret
     token-uri: http://localhost:8090/oauth2/token
 
+logging:
+  level:
+    org.springframework.security: DEBUG
+    org.springframework.web: DEBUG
+    org.springframework.messaging: DEBUG
+    org.springframework.web.socket: DEBUG

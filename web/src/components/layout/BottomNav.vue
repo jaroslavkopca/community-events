@@ -21,13 +21,43 @@
     </label>
     <button @click="submitManualLocation">Submit Location</button>
   </div>
+  <div class="debug-chat">
+    <h3>🧪 Chat Debug</h3>
+    <div class="chat-box">
+      <div v-for="(msg, i) in messages" :key="i" class="chat-msg">
+        {{ msg.content }}
+      </div>
+    </div>
+    <input v-model="chatInput" @keyup.enter="sendChat" placeholder="Type message..." />
+    <button @click="sendChat">Send</button>
+  </div>
 </template>
 <script setup>
-  import {ref} from 'vue'
-  import {useAuthStore} from '@/auth/auth.js'
-  import api from '@/auth/api.js'
+import {onBeforeUnmount, onMounted, ref} from 'vue'
+import {useAuthStore} from '@/auth/auth.js'
+import api from '@/auth/api.js'
+import ChatService from '@/services/ChatService.js' // ✅ make sure this is the new WebSocket manager
 
-  const showManualLocation = ref(false)
+const messages = ref([])
+const chatInput = ref('')
+
+onMounted(() => {
+  ChatService.connect((msg) => {
+    messages.value.push(msg)
+  })
+})
+
+onBeforeUnmount(() => {
+  ChatService.disconnect()
+})
+
+const sendChat = () => {
+  if (!chatInput.value.trim()) return
+  ChatService.sendMessage(chatInput.value.trim());
+  chatInput.value = ''
+}
+
+const showManualLocation = ref(false)
   const manualLat = ref(null)
   const manualLng = ref(null)
 
@@ -169,4 +199,28 @@
     transform: translateX(-50%) scale(1.1);
     background-color: var(--hover-color);
   }
+
+  .debug-chat {
+    padding: 1rem;
+    background-color: #fffdf4;
+    border-top: 1px solid #ddd;
+  }
+
+  .chat-box {
+    max-height: 150px;
+    overflow-y: auto;
+    background: #f4f4f4;
+    padding: 0.5rem;
+    margin-bottom: 0.5rem;
+    border-radius: 6px;
+  }
+
+  .chat-msg {
+    margin-bottom: 0.25rem;
+    padding: 4px 8px;
+    background: #fff;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+  }
+
 </style>

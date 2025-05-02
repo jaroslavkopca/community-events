@@ -21,7 +21,6 @@
         <module>notification-service</module>
         <module>map-service</module>
         <module>auth-server</module>
-        <module>gateway</module>
         <module>orchestrator-service</module>
     </modules>
     <url/>
@@ -45,17 +44,6 @@
             <groupId>cz.cvut.fel</groupId>
             <artifactId>infrastructure-starter</artifactId>
             <version>0.0.1-SNAPSHOT</version>
-        </dependency>
-
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter</artifactId>
-        </dependency>
-
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-test</artifactId>
-            <scope>test</scope>
         </dependency>
 
         <dependency>

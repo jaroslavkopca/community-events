@@ -1,4 +1,4 @@
-package cz.cvut.fel.infrastructure.config;
+package cz.cvut.fel.infrastructure.request.config;
 
 import java.util.Locale;
 import org.springframework.context.MessageSource;
