@@ -1,4 +1,4 @@
-package cz.cvut.fel.infrastructure.filter;
+package cz.cvut.fel.infrastructure.request.filter;
 
 import static org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication.Type.SERVLET;
 

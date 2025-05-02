@@ -98,7 +98,7 @@ class SseService {
             }
         }
 
-        connect()
+        await connect()
     }
 
 

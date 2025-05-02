@@ -43,6 +43,12 @@ spring:
             - Path=/auth-server/**
           filters:
             - StripPrefix=1
+        - id: chat-ws
+          uri: ws://localhost:8082
+          predicates:
+            - Path=/ws/chat/**
+          filters:
+            - StripPrefix=2
 
   security:
     oauth2:

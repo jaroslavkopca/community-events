@@ -29,6 +29,7 @@ public class TokenService {
                 .issuer(jwtProperties.getIssuer())
                 .issuedAt(now)
                 .expiresAt(now.plus(jwtProperties.getAccessTokenExpirationMinutes(), ChronoUnit.MINUTES))
+                .subject(user.userId().toString())
                 .claim("userId", user.userId())
                 .claim("username", user.username())
                 .claim("roles", user.roles())
@@ -45,6 +46,7 @@ public class TokenService {
                 .issuer(jwtProperties.getIssuer())
                 .issuedAt(now)
                 .expiresAt(now.plus(jwtProperties.getRefreshTokenExpirationDays(), ChronoUnit.DAYS))
+                .subject(userId.toString())
                 .claim("userId", userId)
                 .claim("type", REFRESH_TOKEN)
                 .build();
