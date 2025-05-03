@@ -1,15 +1,19 @@
 package cvut.fel.cz.chat.model;
 
-import jakarta.persistence.DiscriminatorValue;
-import jakarta.persistence.ElementCollection;
-import jakarta.persistence.Entity;
 import java.util.List;
+import lombok.Getter;
+import lombok.Setter;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.Field;
 
-@Entity
-@DiscriminatorValue("GROUP")
-public class GroupChat extends Chat {
+@Getter
+@Setter
+@Document("group_chats")
+public class GroupChat extends AbstractChat {
+
+    @Field("eventId")
     private Long eventId;
-    @ElementCollection
+
+    @Field("participantIds")
     private List<Long> participantIds;
 }
-

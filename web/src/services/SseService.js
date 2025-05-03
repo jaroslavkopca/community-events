@@ -14,7 +14,7 @@ class SseService {
 
         if (!token) {
             console.warn(`[SSE] No token for topic ${topic}`)
-            return
+            return () => {}
         }
 
         if (!this.listeners.has(topic)) {
@@ -22,16 +22,18 @@ class SseService {
         }
         this.listeners.get(topic).add(callback)
 
-        if (this.controllers.has(topic)) return
+        if (this.controllers.has(topic)) {
+            return () => this.unsubscribe(topic, callback)
+        }
 
         const encodedTopic = encodeURIComponent(topic)
         const url = `${GATEWAY_BASE_URL}/api/${prefix}/stream?topic=${encodedTopic}`
 
-        const connect = async () => {
-            const controller = new AbortController()
-            const signal = controller.signal
-            this.controllers.set(topic, controller)
+        const controller = new AbortController()
+        const signal = controller.signal
+        this.controllers.set(topic, controller)
 
+        const connect = async () => {
             const decoder = new TextDecoder()
             let buffer = ''
 
@@ -51,7 +53,6 @@ class SseService {
                 }
 
                 console.log(`[SSE] Connected to ${topic}`)
-
                 const reader = response.body.getReader()
 
                 while (true) {
@@ -69,7 +70,7 @@ class SseService {
 
                     buffer += decoder.decode(value, { stream: true })
                     const lines = buffer.split('\n')
-                    buffer = lines.pop() // preserve incomplete line
+                    buffer = lines.pop()
 
                     for (const line of lines) {
                         if (line.startsWith('data:')) {
@@ -88,8 +89,6 @@ class SseService {
                 }
             } finally {
                 console.log(`[SSE] Disconnected from ${topic}`)
-
-                // Reconnect unless manually unsubscribed
                 if (this.controllers.has(topic)) {
                     this.controllers.delete(topic)
                     console.log(`[SSE] Reconnecting to ${topic} in ${retryDelay}ms`)
@@ -98,8 +97,10 @@ class SseService {
             }
         }
 
-        await connect()
+        connect()
+        return () => this.unsubscribe(topic, callback)
     }
+
 
 
     unsubscribe(topic, callback) {
@@ -112,6 +113,19 @@ class SseService {
             this.controllers.get(topic)?.abort()
             this.controllers.delete(topic)
             this.listeners.delete(topic)
+        }
+    }
+
+    unsubscribeByPrefix(prefix) {
+        const prefixPath = `${prefix}/`
+
+        for (const topic of Array.from(this.controllers.keys())) {
+            if (topic.includes(prefixPath)) {
+                console.log(`[SSE] Unsubscribing from topic '${topic}' by prefix '${prefix}'`)
+                this.controllers.get(topic)?.abort()
+                this.controllers.delete(topic)
+                this.listeners.delete(topic)
+            }
         }
     }
 
