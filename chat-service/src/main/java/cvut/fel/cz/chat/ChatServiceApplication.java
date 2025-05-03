@@ -2,8 +2,10 @@ package cvut.fel.cz.chat;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.data.mongodb.repository.config.EnableMongoRepositories;
 
 @SpringBootApplication
+@EnableMongoRepositories(basePackages = "cvut.fel.cz.chat.repository")
 public class ChatServiceApplication {
 
     public static void main(String[] args) {

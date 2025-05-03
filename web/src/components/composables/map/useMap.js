@@ -1,9 +1,9 @@
 import {onBeforeUnmount, onMounted, reactive, ref} from 'vue'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
-import SseService from '@/services/sseService.js'
 import {getNearbyEvents, getNearbyUsers} from '@/services/MapService.js'
 import {getEventIcon, getUserAvatarIcon} from '@/components/map/mapIcons.js'
+import MapUpdateService from "@/services/update/MapUpdateService.js";
 
 const DEFAULT_LOCATION = { lat: 50.087, lng: 14.421 }
 
@@ -19,7 +19,7 @@ export function useMap(selectedEvent, selectedUser) {
 
     onMounted(() => initMapWithUserLocation())
     onBeforeUnmount(() => {
-        SseService.disconnectAll()
+        MapUpdateService.stop()
         clearAllMarkers()
     })
 
@@ -63,19 +63,20 @@ export function useMap(selectedEvent, selectedUser) {
     }
 
     function setupSseListeners() {
-        SseService.subscribe('sse/map', 'map/events', (res) => {
-            if (res.visible) {
-                addOrUpdateEvent(res.event)
-            } else {
-                removeEvent(res.event.id)
-            }
-        })
-
-        SseService.subscribe('sse/map', 'map/users', (res) => {
-            if (res.visible) {
-                addOrUpdateUser(res.user)
-            } else {
-                removeUser(res.user.id)
+        MapUpdateService.start({
+            onEventUpdate: (event) => {
+                if (event.remove) {
+                    removeEvent(event.id)
+                } else {
+                    addOrUpdateEvent(event)
+                }
+            },
+            onUserUpdate: (user) => {
+                if (user.remove) {
+                    removeUser(user.id)
+                } else {
+                    addOrUpdateUser(user)
+                }
             }
         })
     }

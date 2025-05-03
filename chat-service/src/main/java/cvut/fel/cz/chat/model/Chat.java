@@ -1,24 +1,18 @@
 package cvut.fel.cz.chat.model;
 
-import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.Setter;
 import java.time.LocalDateTime;
+import java.util.List;
+import lombok.Data;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
 
-@Getter
-@Setter
-@Entity
-@Table(name = "chats")
-@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
-@DiscriminatorColumn(name = "chat_type")
-public abstract class Chat {
-
+@Data
+@Document(collection = "chats")
+public class Chat {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;
 
-    @Column(nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
+    private List<Long> participantIds;
 }
-
