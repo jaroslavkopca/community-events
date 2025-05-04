@@ -28,10 +28,21 @@ class ChatSocketService {
             const chatStore = useChatStore()
             chatStore.processIncomingMessage(payload)
         })
-    }
-
-    onMessage(callback) {
-        this.listeners.push(callback)
+        this.stompClient.subscribe('/user/queue/seen-update', update => {
+            const payload = JSON.parse(update.body)
+            const chatStore = useChatStore()
+            chatStore.updateSeen(payload)
+        })
+        this.stompClient.subscribe('/user/queue/chat-update', update => {
+            const payload = JSON.parse(update.body)
+            const chatStore = useChatStore()
+            chatStore.updateChat(payload)
+        })
+        this.stompClient.subscribe('/user/queue/typing', res => {
+            const payload = JSON.parse(res.body)
+            const chatStore = useChatStore()
+            chatStore.processTyping(payload)
+        })
     }
 
     onError = (error) => {
@@ -39,12 +50,28 @@ class ChatSocketService {
         this.connected = false
     }
 
-    sendMessage(content, chatId) {
+    sendMessage(chatId, content) {
         if (!this.connected || !this.stompClient) {
             console.warn('[ChatSocket] Cannot send, not connected')
             return
         }
-        this.stompClient.send('/app/send', {}, JSON.stringify({ content, chatId }))
+        this.stompClient.send('/app/sendMessage', {}, JSON.stringify({ chatId, content }))
+    }
+
+    notifySeen(chatId, userId) {
+        if (!this.connected || !this.stompClient) {
+            console.warn('[ChatSocket] Cannot send, not connected')
+            return
+        }
+        this.stompClient.send('/app/seen', {}, JSON.stringify({ chatId : chatId, seenByUserId: userId }))
+    }
+
+    notifyTyping(chatId, typing) {
+        if (!this.connected || !this.stompClient) {
+            console.warn('[ChatSocket] Cannot send, not connected')
+            return
+        }
+        this.stompClient.send('/app/typing', {}, JSON.stringify({ chatId, typing }))
     }
 
     disconnect() {

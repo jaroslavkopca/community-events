@@ -1,8 +1,8 @@
 <template>
   <div :class="['msg-wrapper', isMine ? 'outgoing' : 'incoming']">
-    <img class="avatar" :src="message.avatar || '/default-avatar.png'" alt="avatar" />
+    <img class="avatar" :src="message.avatarUrl || '/default-avatar.png'" alt="avatar" />
     <div class="msg-bubble">
-      <div class="msg-user">{{ message.username || 'User' }}</div>
+      <div class="msg-user">{{ message.sender.username || 'User' }}</div>
       <div class="msg-content">{{ message.content }}</div>
     </div>
   </div>
@@ -22,7 +22,7 @@ const props = defineProps({
   }
 })
 
-const isMine = computed(() => props.message.senderId === props.currentUserId.toString())
+const isMine = computed(() => props.message.sender.id === props.currentUserId)
 </script>
 
 <style scoped>

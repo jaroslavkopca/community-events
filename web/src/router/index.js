@@ -3,15 +3,15 @@ import HomePage from '../views/HomePage.vue'
 import LoginPage from '../views/LoginPage.vue'
 import RegisterPage from '../views/RegisterPage.vue'
 import {useAuthStore} from '@/auth/auth.js'
-import ChatHomeView from "@/views/ChatHomeView.vue";
-import ChatRoomView from "@/views/ChatRoomView.vue";
+import ChatHome from "@/components/chat/ChatHome.vue";
+import ChatRoom from "@/components/chat/ChatRoom.vue";
 
 const routes = [
     { path: '/', component: HomePage, meta: { requiresAuth: true } },
     { path: '/login', component: LoginPage },
     { path: '/register', component: RegisterPage },
-    { path: '/messages', name: 'chat-home', component: ChatHomeView },
-    { path: '/messages/:id', name: 'chat-room', component: ChatRoomView }
+    { path: '/messages', name: 'chat-home', component: ChatHome },
+    { path: '/messages/:id', name: 'chat-room', component: ChatRoom }
 ]
 
 const router = createRouter({

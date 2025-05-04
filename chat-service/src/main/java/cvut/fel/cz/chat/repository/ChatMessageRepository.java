@@ -1,6 +1,7 @@
 package cvut.fel.cz.chat.repository;
 
 import cvut.fel.cz.chat.model.ChatMessage;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
@@ -13,4 +14,9 @@ public interface ChatMessageRepository extends MongoRepository<ChatMessage, Stri
     Optional<ChatMessage> findTopByChatIdOrderByTimestampDesc(String chatId);
 
     Page<ChatMessage> findByChatId(String chatId, Pageable pageable);
+
+    long countByChatIdAndTimestampAfter(String chatId, LocalDateTime timestamp);
+
+    long countByChatId(String chatId);
+
 }

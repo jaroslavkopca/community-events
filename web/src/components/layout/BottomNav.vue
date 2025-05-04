@@ -1,7 +1,12 @@
 <template>
   <nav class="bottom-nav">
-    <button class="nav-button" @click="goTo(currentView === 'map' ? 'messages' : 'map')">
-      {{ currentView === 'map' ? 'Messages' : 'Map' }}
+    <button
+        class="nav-button"
+        :class="{ active: currentView === 'map' }"
+        @click="goTo('map')"
+    >
+      <span class="icon">🗺️</span>
+      <span class="label">Map</span>
     </button>
 
     <button
@@ -12,16 +17,22 @@
       🎉
     </button>
 
-    <button class="nav-button" @click="goTo('contacts')">Contacts</button>
+    <button
+        class="nav-button"
+        :class="{ active: currentView === 'messages' }"
+        @click="goTo('messages')"
+    >
+      <span class="icon">💬</span>
+      <span class="label">Chat</span>
+    </button>
   </nav>
 </template>
-
 
 <script setup>
 const props = defineProps({
   currentView: String,
   onNavigate: Function,
-  mapRef: Object
+  mapRef: Object,
 })
 
 function goTo(view) {
@@ -32,7 +43,6 @@ function handleCenterClick() {
   props.mapRef?.openEventModal?.()
 }
 </script>
-
 
 <style scoped>
 .bottom-nav {

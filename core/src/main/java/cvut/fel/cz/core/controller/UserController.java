@@ -92,4 +92,13 @@ public class UserController {
                 .success("user.status.updated", r-> null);
     }
 
+    @PreAuthorize("hasAuthority('SCOPE_internal')")
+    @GetMapping("/{userId}")
+    public ServiceResponse<?> getUserInternal(
+            @PathVariable Long userId) {
+        return requestHandler.handle(() -> userService.getUserById(userId))
+                .error("user.chatStatus.failure")
+                .success("user.chatStatus.updated", Function.identity());
+    }
+
 }

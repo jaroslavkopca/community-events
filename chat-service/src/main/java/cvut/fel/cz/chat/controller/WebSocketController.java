@@ -1,10 +1,13 @@
 package cvut.fel.cz.chat.controller;
 
+import cvut.fel.cz.chat.model.ChatParticipant;
 import cvut.fel.cz.chat.model.dto.MessageRequest;
+import cvut.fel.cz.chat.model.dto.SeenUpdateDTO;
 import cvut.fel.cz.chat.service.ChatService;
+import cvut.fel.cz.chat.utils.ParticipantUtils;
 import cz.cvut.fel.infrastructure.dto.utils.SecurityUtils;
 import jakarta.annotation.Resource;
-import java.util.List;
+import java.time.LocalDateTime;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.stereotype.Controller;
@@ -15,18 +18,27 @@ public class WebSocketController {
     @Resource
     private ChatService chatService;
 
-    @MessageMapping("/send")
-    public void handleMessage(@Payload MessageRequest messageRequest) {
+    @MessageMapping("/sendMessage")
+    public void sendMessage(@Payload MessageRequest messageRequest) {
         Long senderId = SecurityUtils.getUserId();
 
         if (!chatService.isParticipant(messageRequest.getChatId(), senderId)) {
             throw new IllegalStateException("Unauthorized chat access. Closing WebSocket.");
         }
 
-        var message = chatService.saveMessage(messageRequest.getChatId(), senderId, messageRequest.getContent());
+        chatService.saveMessage(messageRequest.getChatId(), new ChatParticipant(SecurityUtils.getUserId(), SecurityUtils.getUsername()), messageRequest.getContent());
+    }
 
-        List<Long> participantIds = chatService.getParticipantIds(message.getChatId());
-        chatService.broadcastToParticipants(message, participantIds);
+    @MessageMapping("/seen")
+    public void seen(@Payload SeenUpdateDTO update) {
+        update.setTimestamp(LocalDateTime.now());
+        chatService.markChatSeen(update, ParticipantUtils.getCurrentChatParticipant());
+    }
+
+    @MessageMapping("/typing")
+    public void seen(@Payload String chatId, @Payload Boolean typing) {
+        Long userId = SecurityUtils.getUserId();
+        chatService.setTyping(chatId, typing);
     }
 
 }

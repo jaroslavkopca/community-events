@@ -1,81 +1,125 @@
 import {defineStore} from 'pinia'
+import {useAuthStore} from "@/auth/auth.js";
 
 export const useChatStore = defineStore('chat', {
     state: () => ({
-        chats: [],
-        messages: {},
-        unread: {},
+        chats: /** @type {Chat[]} */ ([]),
+        messages: /** @type {{ [chatId: string]: ChatMessage[] }} */ ({}),
+        typing: /** @type {{ [chatId: string]: Set<number> }} */ ({}),
+        lastRead: {},  // { chatId: lastReadMessageId }
+        unreadCounts: {}
     }),
 
     actions: {
-        setChats(chats) {
-            this.chats = chats
-                .map(c => ({
-                    ...c,
-                    timestamp: new Date(c.timestamp).getTime()
-                }))
-                .sort((a, b) => b.timestamp - a.timestamp)
+        setChats(chatList) {
+            chatList.forEach(chat => this.addChat(chat))
         },
 
-        setMessages(chatId, msgs) {
-            this.messages[chatId] = msgs
-                .slice()
-                .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp))
+        addChat(chat) {
+            const exists = this.chats.some(c => c.id === chat.id)
+            if (!exists) {
+                // Determine the title based on the other user's username
+                const myId = useAuthStore().userId
+                const otherUserId = chat.participants.find(participant => participant.id !== myId).id
+
+                if (!chat.title && chat.participants) {
+                    const other = chat.participants.find(p => p.id === otherUserId)
+                    chat.title = other ? other.username : `User ${otherUserId}`
+                }
+
+                this.chats.unshift(chat)
+                this.messages[chat.id] = this.messages[chat.id] || []
+            }
         },
 
-        prependMessages(chatId, msgs) {
-            const sorted = msgs
-                .slice()
-                .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp))
-            this.messages[chatId] = [...sorted, ...(this.messages[chatId] || [])]
+        setMessages(chatId, msgList) {
+            this.messages[chatId] = msgList
         },
 
-        addMessage(chatId, msg, isCurrentChatOpen) {
+        prependMessages(chatId, msgList) {
+            this.messages[chatId] = [...msgList, ...(this.messages[chatId] || [])]
+        },
+
+        addMessage(chatId, msg) {
             if (!this.messages[chatId]) this.messages[chatId] = []
             this.messages[chatId].push(msg)
 
-            // mark chat as unread if it's not open
-            if (!isCurrentChatOpen) {
-                this.unread[chatId] = true
-                const chat = this.chats.find(c => c.id === chatId)
-                if (chat) {
-                    chat.unreadCount = (chat.unreadCount || 0) + 1
+            const chat = this.chats.find(c => c.id === chatId)
+            if (chat) {
+                if (msg.sender.id === useAuthStore().userId) {
+                    this.resetUnreadCount(chat.id)
+                    chat.lastReadTimestamps = msg.timestamp
+                } else {
+                    this.incrementUnreadCount(chat.id)
+                }
+                chat.lastMessage = msg
+                chat.lastUpdated = msg.timestamp
+            }
+        },
+
+        updateMessage(chatId, updatedMessage) {
+            const msgs = this.messages[chatId]
+            if (!msgs) return
+            const idx = msgs.findIndex(m => m.id === updatedMessage.id)
+            if (idx !== -1) {
+                this.messages[chatId][idx] = { ...msgs[idx], ...updatedMessage }
+            }
+        },
+
+        updateChat(chatUpdate) {
+            const chat = this.chats.find(c => c.id === chatUpdate.id)
+            if (!chat) return
+
+            if (typeof chatUpdate.active === 'boolean') chat.active = chatUpdate.active
+            if (chatUpdate.lastUpdated) chat.lastUpdated = chatUpdate.lastUpdated
+            chat.lastReadTimestamps = chatUpdate.lastReadTimestamps
+        },
+
+        setUnreadCount(chatId, count) {
+            this.unreadCounts[chatId] = count
+        },
+
+        incrementUnreadCount(chatId) {
+            this.unreadCounts[chatId] = (this.unreadCounts[chatId] || 0) + 1
+        },
+
+        resetUnreadCount(chatId) {
+            this.unreadCounts[chatId] = 0
+        },
+
+        updateSeen(update) {
+            const chat = this.chats.find(c => c.id === update.chatId)
+            if (!chat) return
+            if (!chat.lastReadTimestamps) chat.lastReadTimestamps = {}
+
+            if (
+                !chat.lastReadTimestamps[update.seenByUserId] ||
+                new Date(update.timestamp) > new Date(chat.lastReadTimestamps[update.seenByUserId])
+            ) {
+                chat.lastReadTimestamps[update.seenByUserId] = update.timestamp
+
+                if (update.seenByUserId === useAuthStore().userId) {
+                    this.resetUnreadCount(update.chatId)
                 }
             }
+        },
 
-            // update chat order
-            const existingChat = this.chats.find(c => c.id === chatId)
-            if (existingChat) {
-                existingChat.lastMessage = msg.content
-                existingChat.timestamp = msg.timestamp
-                this.chats = [
-                    existingChat,
-                    ...this.chats.filter(c => c.id !== chatId),
-                ]
-            } else {
-                // optional: fetch chat info from server
-                this.chats.unshift({
-                    id: chatId,
-                    title: `Chat ${chatId}`,
-                    lastMessage: msg.content,
-                    timestamp: msg.timestamp,
-                })
-            }
+        updateTyping(chatId, userId, typing) {
+            if (!this.typing[chatId]) this.typing[chatId] = new Set()
+            if (typing) this.typing[chatId].add(userId)
+            else this.typing[chatId].delete(userId)
         },
 
         processIncomingMessage(msg) {
-            const isOpen = false
-            this.addMessage(msg.chatId, msg, isOpen)
+            this.addMessage(msg.chatId, msg)
         },
 
-        markAsRead(chatId) {
-            this.unread[chatId] = false
-            const chat = this.chats.find(c => c.id === chatId)
-            if (chat) {
-                chat.unreadCount = 0
-            }
-        }
+        processUpdateMessage(msg) {
+            this.updateMessage(msg.chatId, msg)
+        },
 
+        processTyping(payload) {
+            this.updateTyping(payload.chatId, payload.userId, payload.typing)
+        },
     }
-
 })
