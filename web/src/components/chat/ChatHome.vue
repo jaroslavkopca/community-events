@@ -5,7 +5,7 @@
         :key="chat.id"
         class="chat-card"
         :class="{ unseen: isUnseen(chat.id), inactive: !chat.active }"
-        @click="$emit('open-chat', chat.id)"
+        @click="$emit('open-chat', chat)"
     >
       <div class="avatar">
         {{ chat.title.charAt(0).toUpperCase() }}

@@ -24,6 +24,9 @@ public abstract class AbstractUser {
     @Column(nullable = false, unique = true)
     private String username;
 
+    @Column(nullable = true, unique = true)
+    private String avatarUrl;
+
     @Column(nullable = false, unique = true)
     private String email;
 

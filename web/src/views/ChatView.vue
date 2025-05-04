@@ -1,10 +1,10 @@
 <template>
   <div class="chat-view">
-    <ChatHome v-if="!selectedChatId" @open-chat="handleOpenChat" />
+    <ChatHome v-if="!selectedChat" @open-chat="handleOpenChat" />
       <ChatRoom
-          v-if="selectedChatId"
-          :chatId="selectedChatId"
-          @back="selectedChatId = null"
+          v-if="selectedChat"
+          :chat="selectedChat"
+          @back="selectedChat = null"
       />
   </div>
 </template>
@@ -19,10 +19,10 @@ import ChatService from '@/services/chat/ChatSocketService.js'
 
 
 const chatStore = useChatStore()
-const selectedChatId = ref(null)
+const selectedChat = ref(null)
 
-function handleOpenChat(id) {
-  selectedChatId.value = id
+function handleOpenChat(chat) {
+  selectedChat.value = chat
 }
 
 onMounted(() => {

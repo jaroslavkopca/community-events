@@ -4,6 +4,7 @@ import cvut.fel.cz.chat.model.Chat;
 import cvut.fel.cz.chat.model.ChatMessage;
 import cvut.fel.cz.chat.model.ChatParticipant;
 import cvut.fel.cz.chat.model.dto.SeenUpdateDTO;
+import cvut.fel.cz.chat.model.dto.TypingDTO;
 import cvut.fel.cz.chat.repository.ChatMessageRepository;
 import cvut.fel.cz.chat.repository.ChatRepository;
 import cz.cvut.fel.infrastructure.dto.model.UserDTO;
@@ -106,7 +107,7 @@ public class ChatService {
         }
     }
 
-    public void broadcastTyping(Boolean typing, List<Long> participantIds) {
+    public void broadcastTyping(TypingDTO typing, List<Long> participantIds) {
         if (participantIds == null || participantIds.isEmpty()) return;
 
         for (Long participantId : participantIds) {
@@ -198,10 +199,11 @@ public class ChatService {
         broadcastSeenUpdate(update, getParticipantIds(chat.getId()));
     }
 
-    public void setTyping(String chatId, Boolean typing) {
-        chatRepository.findById(chatId).ifPresent(chat -> {
+    public void setTyping(TypingDTO typingDTO) {
+        chatRepository.findById(typingDTO.getChatId()).ifPresent(chat -> {
             securityCheck(chat.getId(), SecurityUtils.getUserId());
-            broadcastTyping(typing, getParticipantIds(chat.getId()));
+            typingDTO.setUserId(SecurityUtils.getUserId());
+            broadcastTyping(typingDTO, getParticipantIds(chat.getId()));
         });
     }
 
