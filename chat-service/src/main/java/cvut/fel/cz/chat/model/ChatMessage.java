@@ -6,13 +6,12 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 @Data
-@Document(collection = "messages")
+@Document(collection = "chat_messages")
 public class ChatMessage {
     @Id
     private String id;
-
     private String chatId;
+    private ChatParticipant sender;
     private String content;
-    private String senderId;
-    private LocalDateTime timestamp = LocalDateTime.now();
+    private LocalDateTime timestamp;
 }

@@ -17,7 +17,7 @@ public class SecurityUtils {
      */
     public static String getUsername() {
         Jwt jwt = getJwt();
-        return jwt != null ? jwt.getSubject() : null;
+        return jwt != null ? getJwt().getClaim("username") : null;
     }
 
     /**

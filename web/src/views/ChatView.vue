@@ -1,15 +1,20 @@
 <template>
   <div class="chat-view">
-    <ChatHomeView v-if="!selectedChatId" @open-chat="handleOpenChat" />
-    <ChatRoomView v-else :chatId="selectedChatId" @back="selectedChatId = null" />
+    <ChatHome v-if="!selectedChatId" @open-chat="handleOpenChat" />
+      <ChatRoom
+          v-if="selectedChatId"
+          :chatId="selectedChatId"
+          @back="selectedChatId = null"
+      />
   </div>
 </template>
+
 
 <script setup>
 import {onBeforeUnmount, onMounted, ref} from 'vue'
 import {useChatStore} from '@/store/chatStore.js'
-import ChatHomeView from '@/views/ChatHomeView.vue'
-import ChatRoomView from '@/views/ChatRoomView.vue'
+import ChatHome from '@/components/chat/ChatHome.vue'
+import ChatRoom from '@/components/chat/ChatRoom.vue'
 import ChatService from '@/services/chat/ChatSocketService.js'
 
 
@@ -22,9 +27,6 @@ function handleOpenChat(id) {
 
 onMounted(() => {
   ChatService.connect()
-  ChatService.onMessage((msg) => {
-    chatStore.processIncomingMessage(msg)
-  })
 })
 
 onBeforeUnmount(() => {
