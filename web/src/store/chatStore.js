@@ -48,21 +48,13 @@ export const useChatStore = defineStore('chat', {
             if (chat) {
                 if (msg.sender.id === useAuthStore().userId) {
                     this.resetUnreadCount(chat.id)
-                    chat.lastReadTimestamps = msg.timestamp
+                    if (!chat.lastReadTimestamps) chat.lastReadTimestamps = {}
+                    chat.lastReadTimestamps[useAuthStore().userId] = msg.timestamp
                 } else {
                     this.incrementUnreadCount(chat.id)
                 }
                 chat.lastMessage = msg
                 chat.lastUpdated = msg.timestamp
-            }
-        },
-
-        updateMessage(chatId, updatedMessage) {
-            const msgs = this.messages[chatId]
-            if (!msgs) return
-            const idx = msgs.findIndex(m => m.id === updatedMessage.id)
-            if (idx !== -1) {
-                this.messages[chatId][idx] = { ...msgs[idx], ...updatedMessage }
             }
         },
 
@@ -112,10 +104,6 @@ export const useChatStore = defineStore('chat', {
 
         processIncomingMessage(msg) {
             this.addMessage(msg.chatId, msg)
-        },
-
-        processUpdateMessage(msg) {
-            this.updateMessage(msg.chatId, msg)
         },
 
         processTyping(payload) {

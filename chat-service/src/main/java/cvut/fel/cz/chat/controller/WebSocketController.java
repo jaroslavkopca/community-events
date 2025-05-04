@@ -3,6 +3,7 @@ package cvut.fel.cz.chat.controller;
 import cvut.fel.cz.chat.model.ChatParticipant;
 import cvut.fel.cz.chat.model.dto.MessageRequest;
 import cvut.fel.cz.chat.model.dto.SeenUpdateDTO;
+import cvut.fel.cz.chat.model.dto.TypingDTO;
 import cvut.fel.cz.chat.service.ChatService;
 import cvut.fel.cz.chat.utils.ParticipantUtils;
 import cz.cvut.fel.infrastructure.dto.utils.SecurityUtils;
@@ -36,9 +37,9 @@ public class WebSocketController {
     }
 
     @MessageMapping("/typing")
-    public void seen(@Payload String chatId, @Payload Boolean typing) {
+    public void typing(@Payload TypingDTO typingDTO) {
         Long userId = SecurityUtils.getUserId();
-        chatService.setTyping(chatId, typing);
+        chatService.setTyping(typingDTO);
     }
 
 }

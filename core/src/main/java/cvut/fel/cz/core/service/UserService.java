@@ -9,6 +9,7 @@ import cz.cvut.fel.infrastructure.dto.request.UserStatusUpdateRequestDTO;
 import cz.cvut.fel.infrastructure.dto.response.AuthenticatedUserDTO;
 import jakarta.validation.Valid;
 import java.util.List;
+import org.springframework.web.multipart.MultipartFile;
 
 public interface UserService {
 
@@ -35,5 +36,7 @@ public interface UserService {
     void updateUserRole(User user, UserRole role);
 
     List<UserRole> getUserRoles(Long userId);
+
+    public String saveUserAvatarToDisk(Long userId, MultipartFile file);
 
 }
