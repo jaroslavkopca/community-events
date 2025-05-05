@@ -17,24 +17,24 @@ export function useMap(selectedEvent, selectedUser) {
         users: new Map()
     })
 
-    onMounted(() => initMapWithUserLocation())
+    onMounted(async () => await initMapWithUserLocation())
     onBeforeUnmount(() => {
         MapUpdateService.stop()
         clearAllMarkers()
     })
 
-    function initMapWithUserLocation() {
+    async function initMapWithUserLocation() {
         if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
-                ({ coords }) => createMap(coords.latitude, coords.longitude),
+                ({coords}) => createMap(coords.latitude, coords.longitude),
                 () => createMap(DEFAULT_LOCATION.lat, DEFAULT_LOCATION.lng)
             )
         } else {
-            createMap(DEFAULT_LOCATION.lat, DEFAULT_LOCATION.lng)
+            await createMap(DEFAULT_LOCATION.lat, DEFAULT_LOCATION.lng)
         }
     }
 
-    function createMap(lat, lng) {
+    async function createMap(lat, lng) {
         mapRef.value = L.map('map').setView([lat, lng], 13)
         L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
             attribution: '&copy; <a href="https://carto.com/">CartoDB</a>',
@@ -44,7 +44,7 @@ export function useMap(selectedEvent, selectedUser) {
         userLat.value = lat
         userLng.value = lng
 
-        loadNearbyData(lat, lng)
+        await loadNearbyData(lat, lng)
         setupSseListeners()
     }
 

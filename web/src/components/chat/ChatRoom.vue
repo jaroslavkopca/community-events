@@ -13,7 +13,7 @@
       <div v-for="(msg, idx) in messages" :key="msg.id" class="fade-in">
         <div v-if="idx === unreadSeparatorIndex" class="unread-separator">Unread messages</div>
         <ChatMessage :chat="chat" :message="msg" :currentUserId="auth.userId" />
-        <SeenMarker :users="seenMarkersAtIndex(idx)" :isMine="messages[idx]?.sender?.id === auth.userId"/>
+        <SeenMarker :users="seenMarkersAtIndex(idx)" :isMine="messages[idx]?.senderId === auth.userId"/>
       </div>
       <TypingBubble v-for="user in typingParticipants" :key="user.id" :user="user" :isMine="user.id === auth.userId" />
     </div>
@@ -33,72 +33,49 @@
 
   </div>
 </template>
-
 <script setup>
 import {computed, nextTick, onMounted, ref, watch} from 'vue'
 import {useChatStore} from '@/store/chatStore.js'
 import {useAuthStore} from '@/auth/auth.js'
 import ChatSocketService from '@/services/chat/ChatSocketService.js'
-import api from "@/auth/api.js"
-import ChatMessage from "@/components/chat/ChatMessage.vue"
-import SeenMarker from "@/components/chat/SeenMarker.vue";
-import TypingBubble from "@/components/chat/TypingBubble.vue";
+import ChatMessageService from '@/services/chat/ChatMessageService.js'
+import ChatMessage from '@/components/chat/ChatMessage.vue'
+import SeenMarker from '@/components/chat/SeenMarker.vue'
+import TypingBubble from '@/components/chat/TypingBubble.vue'
 
 const props = defineProps({ chat: Object })
-
 const container = ref()
 const text = ref('')
-const page = ref(0)
 const chatStore = useChatStore()
 const auth = useAuthStore()
-const hasMore = ref(true)
-const loading = ref(false)
-
-let suppressTypingUntil = 0
-const TYPING_SUPPRESSION_MS = 2500
 
 const chat = computed(() => chatStore.chats.find(c => c.id === props.chat.id))
 const messages = computed(() => chatStore.messages[props.chat.id] || [])
 const unreadSeparatorIndex = ref(null)
+
+const TYPING_SUPPRESSION_MS = 2500
+let suppressTypingUntil = 0
+let typingTimeout = null
+let lastTypingSent = 0
 
 function computeUnreadSeparatorIndex() {
   const lastSeen = chat.value?.lastReadTimestamps?.[auth.userId]
   unreadSeparatorIndex.value = messages.value.findIndex(m => new Date(m.timestamp) > new Date(lastSeen))
 }
 
-const typingParticipants = computed(() => {
-  if (Date.now() < suppressTypingUntil) return []
-  const typingSet = chatStore.typing[props.chat.id] || new Set()
-  return chat.value?.participants?.filter(p => typingSet.has(p.id) && p.id !== auth.userId) || []
-})
-
-function handleKey(event) {
-  if (event.key === 'Backspace' && text.value.trim().length === 1) {
-    // User is about to erase the last character
-    ChatSocketService.notifyTyping(props.chat.id, false)
-    clearTimeout(typingTimeout)
-  }
-}
-
 function seenMarkersAtIndex(index) {
-  if (!chat.value?.lastReadTimestamps) return []
-
   const currentMsg = messages.value[index]
   const currentTime = new Date(currentMsg.timestamp)
-
-  return chat.value.participants.filter(p => {
-    if (p.id === auth.userId) return false
-
-    const seenTime = new Date(chat.value.lastReadTimestamps[p.id] || 0)
-
-    const isCurrentSeen = currentTime <= seenTime
-    const next = messages.value[index + 1]
-    const isNextUnseenOrLater = !next || new Date(next.timestamp) > seenTime
-
-    return isCurrentSeen && isNextUnseenOrLater
-  })
+  return chat.value.participantIds
+      .filter(id => id !== auth.userId)
+      .filter(id => {
+        const seenTime = new Date(chat.value.lastReadTimestamps?.[id] || 0)
+        const next = messages.value[index + 1]
+        return currentTime <= seenTime && (!next || new Date(next.timestamp) > seenTime)
+      })
+      .map(id => chatStore.participants[id])
+      .filter(Boolean)
 }
-
 
 function isAtBottom() {
   const el = container.value
@@ -117,98 +94,59 @@ function notifySeen() {
 
 function handleScroll() {
   if (container.value.scrollTop === 0) {
-    loadMessages()
+    ChatMessageService.loadMessages(props.chat.id, { prepend: true })
   }
-  if (isAtBottom()) {
-    notifySeen()
-  }
+  if (isAtBottom()) notifySeen()
 }
+
+const typingParticipants = computed(() => {
+  const typing = chatStore.typing[props.chat.id] || new Set()
+  return chat.value?.participantIds
+      ?.filter(id => typing.has(id) && id !== auth.userId)
+      .map(id => chatStore.participants[id])
+      .filter(Boolean) || []
+})
 
 function send() {
   if (!text.value.trim()) return
   ChatSocketService.sendMessage(props.chat.id, text.value)
-  ChatSocketService.notifyTyping(props.chat.id, false)
   text.value = ''
-  scrollToBottom()
   computeUnreadSeparatorIndex()
 }
 
-async function loadMessages() {
-  if (loading.value || !hasMore.value) return
-  loading.value = true
+function handleKey(e) {
+  const value = e.target.value.trim()
 
-  try {
-    const res = await api.get('/api/chat/messages', {
-      params: { chatId: props.chat.id, page: page.value, size: 20, sort: 'timestamp,desc' }
-    })
-
-    if (res.data.success) {
-      const newMessages = res.data.payload.content.reverse()
-
-      if (page.value === 0) {
-        chatStore.setMessages(props.chat.id, newMessages)
-        await nextTick()
-        scrollToBottom()
-      } else {
-        chatStore.prependMessages(props.chat.id, newMessages)
-      }
-
-      hasMore.value = !res.data.payload.last
-      page.value++
-    }
-  } finally {
-    loading.value = false
-  }
-}
-
-onMounted(async () => {
-  await loadMessages()
-  computeUnreadSeparatorIndex()
-})
-
-let typingTimeout = null
-let lastTypingSent = 0
-
-watch(text, (val) => {
-  const now = Date.now()
-  const isTyping = val.trim().length > 0
-
-  if (isTyping && now - lastTypingSent > 1200) {
+  if ((e.key === 'Backspace' || e.key === 'Enter') && value.length > 0) {
+    ChatSocketService.notifyTyping(props.chat.id, false)
+    clearTimeout(typingTimeout)
+  } else if (value.length > 0) {
     ChatSocketService.notifyTyping(props.chat.id, true)
-    lastTypingSent = now
-  }
 
-  clearTimeout(typingTimeout)
-  if (isTyping) {
+    clearTimeout(typingTimeout)
     typingTimeout = setTimeout(() => {
       ChatSocketService.notifyTyping(props.chat.id, false)
     }, 2000)
   }
+}
+
+watch(typingParticipants, (newVal, oldVal) => {
+  if (newVal.length && newVal.length !== oldVal.length) scrollToBottom()
 })
 
-
-
-watch(typingParticipants, (newList, oldList) => {
-  if (newList.length > 0 && newList.length !== oldList.length) {
-    scrollToBottom()
+watch(() => messages.value.length, (newLen, oldLen) => {
+  if (newLen > oldLen) {
+    if (isAtBottom()) scrollToBottom()
   }
 })
 
-// Watch for new messages → scroll to bottom if at bottom, and notify seen
-
-watch(
-    () => messages.value.length,
-    (newLen, oldLen) => {
-      if (newLen > oldLen) {
-        suppressTypingUntil = Date.now() + TYPING_SUPPRESSION_MS
-        if (isAtBottom()) scrollToBottom()
-      }
-    }
-)
-
-
-
+onMounted(async () => {
+  ChatMessageService.reset(props.chat.id)
+  await ChatMessageService.loadMessages(props.chat.id)
+  computeUnreadSeparatorIndex()
+})
 </script>
+
 
 <style scoped>
 .chat-room {

@@ -1,18 +1,15 @@
 <template>
   <img
-      :src="user.avatarUrl || defaultAvatar"
-      @error="onAvatarError"
+      :src="avatarUrl || '/default-avatar.png'"
+      alt="User Avatar"
       class="avatar"
-      alt="User avatar"
   />
 </template>
 
 <script setup>
-const defaultAvatar = '/img/default-avatar.png'
-
-const onAvatarError = (event) => {
-  event.target.src = defaultAvatar
-}
+defineProps({
+  avatarUrl: String
+})
 </script>
 
 <style scoped>
@@ -20,6 +17,6 @@ const onAvatarError = (event) => {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  object-fit: cover;
+  border: 2px solid #ffc107;
 }
 </style>

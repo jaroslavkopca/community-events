@@ -6,8 +6,7 @@ import lombok.Data;
 
 @Data
 @AllArgsConstructor
-public class SeenUpdateDTO {
+public class SeenUpdate {
     private String chatId;
-    private Long seenByUserId;
     private LocalDateTime timestamp;
 }

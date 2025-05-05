@@ -2,8 +2,7 @@
 import {onMounted, ref} from "vue";
 import TopBar from "@/components/layout/TopBar.vue";
 import BottomNav from "@/components/layout/BottomNav.vue";
-import CityMap from "@/components/map/CityMap.vue";
-import UserUpdateService from "@/services/update/UserUpdateService.js";
+import MapView from "@/views/MapView.vue";
 import TokenUpdateService from "@/services/update/TokenUpdateService.js";
 import ChatView from "@/views/ChatView.vue";
 
@@ -17,7 +16,6 @@ function handleNavigate(view) {
 }
 
 onMounted(() => {
-  UserUpdateService.start();
   TokenUpdateService.start();
 });
 </script>
@@ -27,7 +25,7 @@ onMounted(() => {
     <TopBar />
 
     <main class="home-main">
-      <CityMap v-if="currentView === 'map'" ref="mapRef" />
+      <MapView v-if="currentView === 'map'" ref="mapRef" />
       <ChatView v-else />
     </main>
     <BottomNav :mapRef="mapRef" :onNavigate="handleNavigate" :currentView="currentView" />

@@ -1,5 +1,6 @@
 <template>
   <div :class="['typing-message', isMine ? 'mine' : 'other']">
+
     <div class="avatar">
       <img :src="user.avatarUrl || '/default-avatar.png'" :alt="user.username" />
     </div>
