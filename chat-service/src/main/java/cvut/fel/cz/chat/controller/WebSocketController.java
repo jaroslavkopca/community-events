@@ -1,45 +1,42 @@
 package cvut.fel.cz.chat.controller;
 
-import cvut.fel.cz.chat.model.ChatParticipant;
 import cvut.fel.cz.chat.model.dto.MessageRequest;
-import cvut.fel.cz.chat.model.dto.SeenUpdateDTO;
-import cvut.fel.cz.chat.model.dto.TypingDTO;
-import cvut.fel.cz.chat.service.ChatService;
-import cvut.fel.cz.chat.utils.ParticipantUtils;
-import cz.cvut.fel.infrastructure.dto.utils.SecurityUtils;
+import cvut.fel.cz.chat.model.dto.SeenUpdate;
+import cvut.fel.cz.chat.model.dto.TypingUpdate;
+import cvut.fel.cz.chat.service.WebSocketService;
+import cz.cvut.fel.infrastructure.request.response.RequestHandler;
 import jakarta.annotation.Resource;
-import java.time.LocalDateTime;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.stereotype.Controller;
 
+/**
+ * Handles incoming STOMP WebSocket messages.
+ */
 @Controller
 public class WebSocketController {
 
     @Resource
-    private ChatService chatService;
+    private WebSocketService webSocketService;
+    @Resource
+    private RequestHandler requestHandler;
 
     @MessageMapping("/sendMessage")
     public void sendMessage(@Payload MessageRequest messageRequest) {
-        Long senderId = SecurityUtils.getUserId();
-
-        if (!chatService.isParticipant(messageRequest.getChatId(), senderId)) {
-            throw new IllegalStateException("Unauthorized chat access. Closing WebSocket.");
-        }
-
-        chatService.saveMessage(messageRequest.getChatId(), new ChatParticipant(SecurityUtils.getUserId(), SecurityUtils.getUsername()), messageRequest.getContent());
+        requestHandler.handleVoid(() -> webSocketService.handleMessage(messageRequest))
+                .success("chat.msg.send.success", r -> null);
     }
 
     @MessageMapping("/seen")
-    public void seen(@Payload SeenUpdateDTO update) {
-        update.setTimestamp(LocalDateTime.now());
-        chatService.markChatSeen(update, ParticipantUtils.getCurrentChatParticipant());
+    public void updateSeen(@Payload SeenUpdate seenUpdate) {
+        requestHandler.handleVoid(() -> webSocketService.handleSeen(seenUpdate))
+                .success("chat.msg.seen.success", r -> null);
     }
 
     @MessageMapping("/typing")
-    public void typing(@Payload TypingDTO typingDTO) {
-        Long userId = SecurityUtils.getUserId();
-        chatService.setTyping(typingDTO);
+    public void updateTyping(@Payload TypingUpdate typingUpdate) {
+        requestHandler.handleVoid(() -> webSocketService.handleTyping(typingUpdate))
+                .success("chat.msg.typing.success", r -> null);
     }
 
 }

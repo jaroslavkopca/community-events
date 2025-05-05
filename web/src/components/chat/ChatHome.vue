@@ -8,7 +8,7 @@
         @click="$emit('open-chat', chat)"
     >
       <div class="avatar">
-        {{ chat.title.charAt(0).toUpperCase() }}
+        {{ chat.title?.charAt(0)?.toUpperCase() || '?' }}
         <span v-if="unreadCount(chat.id) > 0" class="badge">{{ unreadCount(chat.id) }}</span>
       </div>
 
@@ -36,87 +36,27 @@
 </template>
 
 <script setup>
-import {onMounted, ref} from 'vue'
+import {ref} from 'vue'
 import {useChatStore} from '@/store/chatStore.js'
 import {useAuthStore} from '@/auth/auth.js'
-import api from '@/auth/api.js'
+import ChatService from '@/services/chat/ChatService.js'
 
 const chatStore = useChatStore()
 const auth = useAuthStore()
-const newUserId = ref('')
 const showForm = ref(false)
+const newUserId = ref('')
 
-const page = ref(0)
-const size = 10
-const hasMore = ref(true)
-const loading = ref(false)
-
-
-const loadChats = async () => {
-  if (loading.value || !hasMore.value) return
-  loading.value = true
-
-  try {
-    const res = await api.get('/api/chat', {
-      params: { page: page.value, size, sort: 'lastUpdated,asc' }
-    })
-
-    if (res.data.success) {
-      const fetched = res.data.payload.content
-
-      if (page.value === 0) {
-        chatStore.setChats(fetched)
-      } else {
-        const combined = [...chatStore.chats, ...fetched]
-        chatStore.setChats(combined)
-      }
-
-      hasMore.value = !res.data.payload.last
-      page.value++
-    }
-  } catch (e) {
-    console.error('Failed to load chats:', e)
-  } finally {
-    loading.value = false
-  }
-}
-
-const loadUnreadMsgCount = async () => {
-  for (const chat of chatStore.chats) {
-    try {
-      const res = await api.get('/api/chat/messages/unreadCount', {
-        params: { chatId: chat.id }
-      })
-
-      if (res.data.success) {
-        chatStore.setUnreadCount(chat.id, res.data.payload)
-      }
-    } catch (e) {
-      console.error(`Failed to fetch unread count for chat ${chat.id}`, e)
-    }
-  }
-}
-
-function isUnseen(chatId) {
-  const chat = chatStore.chats.find(c => c.id === chatId)
-  const lastSeen = chat?.lastReadTimestamps?.[auth.userId]
-  const lastMsgTime = chat?.lastMessage?.timestamp
-  return lastMsgTime && (!lastSeen || new Date(lastMsgTime) > new Date(lastSeen))
+function handleScroll(e) {
+  const bottom = e.target.scrollHeight - e.target.scrollTop <= e.target.clientHeight + 40
+  if (bottom) ChatService.loadChats()
 }
 
 function unreadCount(chatId) {
   return chatStore.unreadCounts[chatId] || 0
 }
 
-onMounted(async () => {
-  await loadChats()
-  loadUnreadMsgCount()
-})
-
-
-function handleScroll(e) {
-  const bottom = e.target.scrollHeight - e.target.scrollTop <= e.target.clientHeight + 40
-  if (bottom) loadChats()
+function isUnseen(chatId) {
+  return unreadCount(chatId) > 0
 }
 
 function formatTime(dateStr) {
@@ -131,21 +71,12 @@ function formatTime(dateStr) {
   return date.toLocaleDateString([], { day: '2-digit', month: '2-digit' })
 }
 
-const createChat = async () => {
+async function createChat() {
   const currentUserId = auth?.userId
-  if (!currentUserId || !newUserId.value) return
-
-  try {
-    const res = await api.post('/api/chat', {
-      participantIds: [currentUserId, Number(newUserId.value)],
-    })
-    if (res.data.success) {
-      chatStore.addChat(res.data.payload)
-      newUserId.value = ''
-      showForm.value = false
-    }
-  } catch (e) {
-    console.error('Create chat failed:', e)
+  const chat = await ChatService.createChat(currentUserId, newUserId.value)
+  if (chat) {
+    newUserId.value = ''
+    showForm.value = false
   }
 }
 </script>

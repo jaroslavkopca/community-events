@@ -21,7 +21,7 @@ const props = defineProps({
   currentUserId: [String, Number]
 })
 
-const isMine = computed(() => props.message.sender.id === props.currentUserId)
+const isMine = computed(() => props.message.senderId === props.currentUserId)
 
 function formatTime(ts) {
   const date = new Date(ts)

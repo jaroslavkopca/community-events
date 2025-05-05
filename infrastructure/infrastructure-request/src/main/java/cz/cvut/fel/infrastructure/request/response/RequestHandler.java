@@ -23,10 +23,23 @@ public class RequestHandler {
     private static final String TRACE_ID_KEY = "traceId";
     private static final boolean INCLUDE_STACKTRACE = true;
 
+    /**
+     * Handles a request that returns a value.
+     */
     public <T> RequestExecution<T> handle(Supplier<T> logic) {
         String traceId = getOrCreateTraceId();
         String source = tokenProvider.getClientId();
         return new RequestExecution<>(logic, source, traceId, INCLUDE_STACKTRACE);
+    }
+
+    /**
+     * Handles a request that performs an action and returns nothing (void).
+     */
+    public RequestExecution<Void> handleVoid(Runnable action) {
+        return handle(() -> {
+            action.run();
+            return null;
+        });
     }
 
     private String getOrCreateTraceId() {
@@ -37,5 +50,4 @@ public class RequestHandler {
                     return newId;
                 });
     }
-
 }

@@ -6,5 +6,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.repository.MongoRepository;
 
 public interface ChatRepository extends MongoRepository<Chat, String> {
-    Page<Chat> findByParticipantsId(Long userId, Pageable pageable);
+    Page<Chat> findByParticipantIds(Long userId, Pageable pageable);
+
 }

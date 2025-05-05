@@ -7,11 +7,11 @@ import org.springframework.data.mongodb.core.mapping.Document;
 
 @Data
 @Document(collection = "chat_messages")
-public class ChatMessage {
+public class Message {
     @Id
     private String id;
     private String chatId;
-    private ChatParticipant sender;
+    private Long senderId;
     private String content;
     private LocalDateTime timestamp;
 }
