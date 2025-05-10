@@ -24,7 +24,6 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class ChatService {
 
-    @Resource private ParticipantService chatParticipantService;
     @Resource private ChatRepository chatRepository;
     @Resource private MessageRepository messageRepository;
 
@@ -36,10 +35,8 @@ public class ChatService {
      */
     @Transactional
     public Chat createChat(List<Long> participantIds) {
-        List<Long> validParticipants = chatParticipantService.fetchChatParticipants(participantIds);
-
         Chat chat = new Chat();
-        chat.setParticipantIds(validParticipants);
+        chat.setParticipantIds(participantIds);
         chat.setActive(true);
         chat.setLastReadTimestamps(participantIds.stream()
                 .collect(Collectors.toMap(id -> id, id -> LocalDateTime.now())));

@@ -42,21 +42,20 @@ import ChatMessageService from '@/services/chat/ChatMessageService.js'
 import ChatMessage from '@/components/chat/ChatMessage.vue'
 import SeenMarker from '@/components/chat/SeenMarker.vue'
 import TypingBubble from '@/components/chat/TypingBubble.vue'
+import {useUserStore} from "@/store/userStore.js";
 
 const props = defineProps({ chat: Object })
 const container = ref()
 const text = ref('')
 const chatStore = useChatStore()
+const userStore = useUserStore()
 const auth = useAuthStore()
 
 const chat = computed(() => chatStore.chats.find(c => c.id === props.chat.id))
 const messages = computed(() => chatStore.messages[props.chat.id] || [])
 const unreadSeparatorIndex = ref(null)
 
-const TYPING_SUPPRESSION_MS = 2500
-let suppressTypingUntil = 0
 let typingTimeout = null
-let lastTypingSent = 0
 
 function computeUnreadSeparatorIndex() {
   const lastSeen = chat.value?.lastReadTimestamps?.[auth.userId]
@@ -64,16 +63,19 @@ function computeUnreadSeparatorIndex() {
 }
 
 function seenMarkersAtIndex(index) {
-  const currentMsg = messages.value[index]
+  const currentMsg = messages.value?.[index]
+  if (!currentMsg || !chat.value?.participantIds) return []
+
   const currentTime = new Date(currentMsg.timestamp)
+
   return chat.value.participantIds
       .filter(id => id !== auth.userId)
       .filter(id => {
         const seenTime = new Date(chat.value.lastReadTimestamps?.[id] || 0)
-        const next = messages.value[index + 1]
-        return currentTime <= seenTime && (!next || new Date(next.timestamp) > seenTime)
+        const nextMsg = messages.value?.[index + 1]
+        return currentTime <= seenTime && (!nextMsg || new Date(nextMsg.timestamp) > seenTime)
       })
-      .map(id => chatStore.participants[id])
+      .map(id => userStore.users[id])
       .filter(Boolean)
 }
 
@@ -103,7 +105,7 @@ const typingParticipants = computed(() => {
   const typing = chatStore.typing[props.chat.id] || new Set()
   return chat.value?.participantIds
       ?.filter(id => typing.has(id) && id !== auth.userId)
-      .map(id => chatStore.participants[id])
+      .map(id => userStore.users[id])
       .filter(Boolean) || []
 })
 

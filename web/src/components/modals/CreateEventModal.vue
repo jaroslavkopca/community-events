@@ -41,9 +41,9 @@ import TextInput from '@/components/inputs/TextInput.vue'
 import TextArea from '@/components/inputs/TextArea.vue'
 import SelectInput from '@/components/inputs/SelectInput.vue'
 import {createEvent} from '@/services/EventService.js'
+import MapService from "@/services/MapService.js";
 
 const emit = defineEmits(['close'])
-const props = defineProps({ lat: Number, lng: Number })
 
 const form = reactive({
   title: '',
@@ -78,13 +78,20 @@ const submit = async () => {
     await schema.validate(form, { abortEarly: false })
     isSubmitting.value = true
 
+    const lat = MapService.userLat.value
+    const lng = MapService.userLng.value
+
+    if (!lat || !lng) {
+      throw new Error('User location not available')
+    }
+
     await createEvent({
       title: form.title.trim(),
       description: form.description.trim(),
       eventCategory: form.category,
       visibility: form.visibility,
-      latitude: props.lat,
-      longitude: props.lng
+      latitude: lat,
+      longitude: lng
     })
 
     emit('close')
@@ -93,12 +100,13 @@ const submit = async () => {
       error.inner.forEach(err => (errors[err.path] = err.message))
     } else {
       const res = error?.response?.data
-      submitError.value = res?.messages?.[0]?.message || 'Event creation failed'
+      submitError.value = res?.messages?.[0]?.message || error.message || 'Event creation failed'
     }
   } finally {
     isSubmitting.value = false
   }
 }
+
 </script>
 
 <style scoped>

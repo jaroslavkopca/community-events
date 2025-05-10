@@ -15,8 +15,8 @@ function handleNavigate(view) {
   selectedChatId.value = null;
 }
 
-onMounted(() => {
-  TokenUpdateService.start();
+onMounted(async () => {
+  await TokenUpdateService.start()
 });
 </script>
 
@@ -25,10 +25,10 @@ onMounted(() => {
     <TopBar />
 
     <main class="home-main">
-      <MapView v-if="currentView === 'map'" ref="mapRef" />
+      <MapView v-if="currentView === 'map'" />
       <ChatView v-else />
     </main>
-    <BottomNav :mapRef="mapRef" :onNavigate="handleNavigate" :currentView="currentView" />
+    <BottomNav :onNavigate="handleNavigate" :currentView="currentView" />
 
   </div>
 </template>

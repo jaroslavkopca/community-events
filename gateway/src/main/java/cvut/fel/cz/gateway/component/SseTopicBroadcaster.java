@@ -18,7 +18,7 @@ public class SseTopicBroadcaster {
     public void emit(String topic, Object payload) {
         Sinks.Many<Object> sink = topicSinkMap.computeIfAbsent(
                 topic,
-                key -> Sinks.many().multicast().onBackpressureBuffer()
+                key -> Sinks.many().replay().latest()
         );
         try {
             sink.tryEmitNext(payload);

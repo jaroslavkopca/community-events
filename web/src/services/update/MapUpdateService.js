@@ -1,80 +1,27 @@
-import SseService from '@/services/SseService.js'
-import {useAuthStore} from '@/auth/auth.js'
-import {jwtDecode} from 'jwt-decode'
+import SseService from '@/services/update/SseService.js'
+import {useUserStore} from '@/store/userStore.js'
+import {useEventStore} from '@/store/eventStore.js'
 
 class MapUpdateService {
-    constructor() {
-        this.topics = ['map/events', 'map/users']
-    }
+    async start() {
+        const userStore = useUserStore()
+        const eventStore = useEventStore()
 
-    start({ onEventUpdate, onUserUpdate }) {
-        SseService.subscribe('sse/map', 'map/events', (res) => {
-            if (res.visible) onEventUpdate(res.event)
-            else onEventUpdate({ ...res.event, remove: true })
-        })
-
-        SseService.subscribe('sse/map', 'map/users', (res) => {
-            if (res.visible) onUserUpdate(res.user)
-            else onUserUpdate({ ...res.user, remove: true })
-        })
+        await Promise.all([
+            SseService.subscribe('sse/map', 'map/users', ({ user, visible }) => {
+                user.visible = visible
+                userStore.updatePartial(user.id, user)
+            }),
+            SseService.subscribe('sse/map', 'map/events',  ({ event, visible }) => {
+                event.visible = visible
+                eventStore.updatePartial(event.id, event)
+            })
+        ])
     }
 
     stop() {
-        this.topics.forEach(topic => {
-            SseService.unsubscribeByPrefix('map')
-        })
+        SseService.unsubscribeByPrefix('map')
     }
 }
 
 export default new MapUpdateService()
-
-function setupSseListeners() {
-    MapUpdateService.start({
-        onEventUpdate: (event) => {
-            if (event.remove) {
-                removeEvent(event.id)
-            } else {
-                addOrUpdateEvent(event)
-            }
-        },
-        onUserUpdate: (user) => {
-            if (user.remove) {
-                removeUser(user.id)
-            } else {
-                addOrUpdateUser(user)
-            }
-        }
-    })
-}
-
-class TokenUpdateService {
-    start() {
-        const auth = useAuthStore()
-        const token = auth.token
-        if (!token) return
-
-        const userId = this.getUserId(token)
-        if (!userId) return
-
-        SseService.subscribe('sse/user', `user/token/${userId}`, (payload) => {
-            const newToken = payload.token
-            if (!newToken) return
-
-            try {
-                auth.setNewToken(newToken)
-            } catch (e) {
-                console.error('Failed to process new token:', e)
-            }
-        })
-    }
-
-    getUserId(token) {
-        try {
-            return jwtDecode(token)?.userId
-        } catch {
-            return null
-        }
-    }
-}
-
-export default new TokenUpdateService()
