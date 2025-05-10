@@ -6,33 +6,19 @@
         class="avatar"
         @error="onImageError"
     />
-    <div v-if="showStatus" class="status-indicator" />
+    <div v-if="auth.status === 'PUBLIC'" class="status-indicator" />
   </button>
 </template>
 
 
 <script setup>
-import {ref, watch} from 'vue'
+import {ref} from 'vue'
 import defaultAvatar from '@/assets/default-avatar.png'
-
-
-const props = defineProps({
-  avatarUrl: {
-    type: String,
-    default: ''
-  },
-  showStatus: {
-    type: Boolean,
-    default: false
-  }
-})
+import {useAuthStore} from "@/auth/auth.js";
 
 const DEFAULT_AVATAR = defaultAvatar
-const internalAvatarUrl = ref(props.avatarUrl || DEFAULT_AVATAR)
-
-watch(() => props.avatarUrl, (newVal) => {
-  internalAvatarUrl.value = newVal || DEFAULT_AVATAR
-})
+const auth = useAuthStore();
+const internalAvatarUrl = ref(auth.avatar || DEFAULT_AVATAR)
 
 function onImageError() {
   internalAvatarUrl.value = DEFAULT_AVATAR

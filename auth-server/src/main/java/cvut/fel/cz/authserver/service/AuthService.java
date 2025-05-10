@@ -9,11 +9,13 @@ import cz.cvut.fel.infrastructure.dto.response.AuthenticatedUserDTO;
 import cz.cvut.fel.infrastructure.dto.response.TokenResponseDTO;
 import cz.cvut.fel.infrastructure.dto.utils.SecurityUtils;
 import cz.cvut.fel.infrastructure.kafka.template.SecureKafkaTemplate;
+import cz.cvut.fel.infrastructure.request.exception.ServiceHttpException;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
@@ -45,13 +47,11 @@ public class AuthService {
 
     public TokenResponseDTO refresh(HttpServletRequest request, HttpServletResponse response) {
         String refreshToken = CookieUtil.extractCookie(request, REFRESH_TOKEN);
-        if (refreshToken == null) throw new IllegalArgumentException("Missing refresh token");
-        if (tokenBlacklist.isBlacklisted(refreshToken)) throw new IllegalArgumentException("Token is blacklisted");
+        if (refreshToken == null) throw new ServiceHttpException("Missing refresh token", HttpStatus.BAD_REQUEST);
+        if (tokenBlacklist.isBlacklisted(refreshToken)) throw new ServiceHttpException("Token is blacklisted", HttpStatus.BAD_REQUEST);
 
         Jwt decoded = jwtDecoder.decode(refreshToken);
-        if (!REFRESH_TOKEN.equals(decoded.getClaimAsString("type"))) {
-            throw new IllegalArgumentException("Invalid token type");
-        }
+        if (!REFRESH_TOKEN.equals(decoded.getClaimAsString("type"))) throw new ServiceHttpException("Invalid token type", HttpStatus.BAD_REQUEST);
 
         Long userId = decoded.getClaim("userId");
         var user = coreAuthClient.getUserPrincipal(userId);

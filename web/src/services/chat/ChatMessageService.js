@@ -1,4 +1,3 @@
-// src/services/chat/ChatMessageService.js
 import api from '@/auth/api.js'
 import {useChatStore} from '@/store/chatStore.js'
 

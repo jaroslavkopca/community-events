@@ -2,7 +2,7 @@ import {defineStore} from 'pinia'
 import api from './api.js'
 import {jwtDecode} from 'jwt-decode'
 import axios from 'axios'
-import sse from '@/services/SseService.js'
+import sse from '@/services/update/SseService.js'
 
 let logoutTimer = null
 
@@ -86,14 +86,15 @@ export const useAuthStore = defineStore('auth', {
                 }
             }
 
-            try {
-                await this.refreshAccessToken()
-            } catch {
-                console.warn('Failed to refresh token.')
-            }
+            await this.refreshAccessToken()
         },
 
         async refreshAccessToken() {
+            // Check if any cookies exist (optional: look for specific refresh cookie name)
+            if (!document.cookie || document.cookie.trim() === '') {
+                return
+            }
+
             const res = await authAxios.post('/auth-server/token/refresh', {})
             const accessToken = res.data.payload.access_token
 

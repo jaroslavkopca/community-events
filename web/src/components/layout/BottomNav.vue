@@ -10,14 +10,6 @@
     </button>
 
     <button
-        class="nav-center"
-        v-if="currentView === 'map'"
-        @click="handleCenterClick"
-    >
-      🎉
-    </button>
-
-    <button
         class="nav-button"
         :class="{ active: currentView === 'messages' }"
         @click="goTo('messages')"
@@ -31,17 +23,13 @@
 <script setup>
 const props = defineProps({
   currentView: String,
-  onNavigate: Function,
-  mapRef: Object,
+  onNavigate: Function
 })
 
 function goTo(view) {
   props.onNavigate?.(view)
 }
 
-function handleCenterClick() {
-  props.mapRef?.openEventModal?.()
-}
 </script>
 
 <style scoped>
@@ -76,28 +64,5 @@ function handleCenterClick() {
 .nav-button:hover {
   background-color: var(--hover-color);
   color: var(--text-heading);
-}
-.nav-center {
-  position: absolute;
-  top: -24px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 58px;
-  height: 58px;
-  border-radius: 50%;
-  background: var(--primary-color);
-  color: white;
-  font-size: 22px;
-  font-weight: bold;
-  border: none;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  transition: transform 0.2s ease, background-color 0.2s ease;
-}
-.nav-center:hover {
-  transform: translateX(-50%) scale(1.1);
-  background-color: var(--hover-color);
 }
 </style>

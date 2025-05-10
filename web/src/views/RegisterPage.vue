@@ -56,7 +56,7 @@
 </template>
 
 <script setup>
-import useRegisterForm from '@/components/composables/forms/useRegisterForm.js'
+import useRegisterForm from '@/components/forms/useRegisterForm.js'
 import TextInput from '@/components/inputs/TextInput.vue'
 import FormButton from '@/components/buttons/FormButton.vue'
 

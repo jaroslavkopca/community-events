@@ -30,7 +30,7 @@
 </template>
 
 <script setup>
-import useLoginForm from '@/components/composables/forms/useLoginForm.js'
+import useLoginForm from '@/components/forms/useLoginForm.js'
 import TextInput from '@/components/inputs/TextInput.vue'
 import FormButton from '@/components/buttons/FormButton.vue'
 
