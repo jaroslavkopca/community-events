@@ -29,7 +29,7 @@ public class AuthController {
 
     @PreAuthorize("hasAuthority('SCOPE_internal')")
     @PostMapping("/authenticateUser")
-    public ServiceResponse<AuthenticatedUserDTO> authenticatedUser(@RequestBody LoginRequestDTO request) {
+    public ServiceResponse<AuthenticatedUserDTO> authenticateUser(@RequestBody LoginRequestDTO request) {
         return requestHandler
                 .handle(() -> userService.authenticateUser(request))
                 .error("auth.login.failure")

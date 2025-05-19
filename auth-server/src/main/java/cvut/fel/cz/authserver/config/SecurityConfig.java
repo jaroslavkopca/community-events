@@ -13,12 +13,9 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.core.annotation.Order;
-import org.springframework.http.MediaType;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
@@ -35,8 +32,6 @@ import org.springframework.security.oauth2.server.authorization.config.annotatio
 import org.springframework.security.oauth2.server.authorization.settings.AuthorizationServerSettings;
 import org.springframework.security.oauth2.server.authorization.settings.ClientSettings;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
-import org.springframework.security.web.util.matcher.MediaTypeRequestMatcher;
 
 /**
  * Configures the security settings and OAuth2 Authorization Server for the auth-server.
@@ -75,63 +70,10 @@ public class SecurityConfig {
                 .with(authorizationServerConfigurer, (authorizationServer) ->
                         authorizationServer
                                 .oidc(Customizer.withDefaults())	// Enable OpenID Connect 1.0
-                )
-                .authorizeHttpRequests((authorize) ->
-                        authorize
-                                .anyRequest().authenticated()
-                )
-                // Redirect to the login page when not authenticated from the
-                // authorization endpoint
-                .exceptionHandling((exceptions) -> exceptions
-                        .defaultAuthenticationEntryPointFor(
-                                new LoginUrlAuthenticationEntryPoint("/login"),
-                                new MediaTypeRequestMatcher(MediaType.TEXT_HTML)
-                        )
                 );
 
         return http.build();
     }
-
-    @Bean
-    @Order(1)
-    public SecurityFilterChain internalApiFilterChain(HttpSecurity http) throws Exception {
-        http
-                .securityMatcher("/internal/**")
-                .csrf(AbstractHttpConfigurer::disable)
-                .authorizeHttpRequests(auth -> auth
-                        .anyRequest().hasAuthority("SCOPE_internal")
-                )
-                .logout(AbstractHttpConfigurer::disable)
-                .oauth2ResourceServer(oauth -> oauth
-                        .jwt(Customizer.withDefaults())
-                );
-
-        return http.build();
-    }
-
-    /**
-     * Define a separate security filter chain for custom login, logout, and refresh endpoints.
-     *
-     * Permit unauthenticated access to these endpoints and disable CSRF for simplicity.
-     * Register a custom logout handler that returns HTTP 204 instead of redirect.
-     */
-    @Bean
-    @Order(2)
-    public SecurityFilterChain loginSecurityFilterChain(HttpSecurity http) throws Exception {
-        http
-                .securityMatcher("/custom/login", "/custom/logout", "/token/refresh")
-                .csrf(AbstractHttpConfigurer::disable)
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/custom/login").permitAll()
-                        .requestMatchers("/custom/logout").authenticated()
-                        .requestMatchers("/token/refresh").permitAll()
-                )
-                .oauth2ResourceServer(oauth -> oauth.jwt(Customizer.withDefaults()));
-
-        return http.build();
-    }
-
-
 
     /**
      * Register in-memory OAuth2 clients used for browser access and inter-service communication.

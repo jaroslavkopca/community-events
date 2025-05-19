@@ -18,7 +18,7 @@
           <span class="chat-time">{{ formatTime(chat.lastUpdated) }}</span>
         </div>
         <div class="chat-preview">
-          <span>{{ chat.lastMessage?.content || 'No messages yet' }}</span>
+          <span>{{ chat.lastMessage?.content || 'Say hi to ' + chat.title }}</span>
           <span v-if="!chat.active" class="inactive-label">Inactive chat</span>
         </div>
       </div>

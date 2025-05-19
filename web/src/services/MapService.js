@@ -27,11 +27,20 @@ class MapService {
     eventStore = null
 
     async init() {
-        // ✅ Call Pinia stores *after* app.use(pinia)
-        const {useUserStore} = await import('@/store/userStore.js')
-        const {useEventStore} = await import('@/store/eventStore.js')
+        const { useUserStore } = await import('@/store/userStore.js')
+        const { useEventStore } = await import('@/store/eventStore.js')
         this.userStore = useUserStore()
         this.eventStore = useEventStore()
+
+        if (!L.Marker.prototype._patchedZoomFix) {
+            const originalZoomFn = L.Marker.prototype._animateZoom
+            L.Marker.prototype._animateZoom = function (e) {
+                if (!this._map) return
+                const pos = this._map._latLngToNewLayerPoint(this._latlng, e.zoom, e.center).round()
+                this._setPos(pos)
+            }
+            L.Marker.prototype._patchedZoomFix = true
+        }
 
         if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
@@ -44,6 +53,10 @@ class MapService {
     }
 
     async createMap(lat, lng) {
+        if (this.mapRef.value) {
+            this.destroy() // clean any previous map before creating a new one
+        }
+
         this.mapRef.value = L.map('map').setView([lat, lng], 13)
         L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
             attribution: '&copy; <a href="https://carto.com/">CartoDB</a>',
@@ -59,7 +72,7 @@ class MapService {
 
     async loadNearbyData(lat, lng) {
         try {
-            const [eventRes, userRes] = await Promise.all([
+            const [eventRes, userRes] = await Promise. all([
                 getNearbyEvents(lat, lng),
                 getNearbyUsers(lat, lng)
             ])
@@ -68,6 +81,7 @@ class MapService {
                 e.visible = true
                 this.eventStore.updatePartial(e.id, e)
             })
+
             userRes.data.payload.forEach(u => {
                 u.visible = true
                 this.userStore.updatePartial(u.id, u)
@@ -93,7 +107,8 @@ class MapService {
 
     syncEventMarkers() {
         const map = this.mapRef.value
-        if (!map) return
+        if (!map || !map._loaded || map._leaflet_id == null) return
+
         const storeEvents = this.eventStore.events
         const markers = this.markerRefs.events
 
@@ -111,7 +126,11 @@ class MapService {
             const icon = getEventIcon(event.category)
 
             if (markers.has(event.id)) {
-                markers.get(event.id).setLatLng(pos).setIcon(icon)
+                const marker = markers.get(event.id)
+                if (!marker.getLatLng().equals(pos)) {
+                    marker.setLatLng(pos)
+                }
+                marker.setIcon(icon)
             } else {
                 const marker = L.marker(pos, { icon }).addTo(map)
                 marker.on('click', () => (this.mapState.selectedEvent = event))
@@ -122,7 +141,8 @@ class MapService {
 
     syncUserMarkers() {
         const map = this.mapRef.value
-        if (!map) return
+        if (!map || !map._loaded || map._leaflet_id == null) return
+
         const storeUsers = this.userStore.users
         const markers = this.markerRefs.users
 
@@ -140,7 +160,11 @@ class MapService {
             const icon = getUserAvatarIcon(user.avatar || '/default-avatar.png')
 
             if (markers.has(user.id)) {
-                markers.get(user.id).setLatLng(pos).setIcon(icon)
+                const marker = markers.get(user.id)
+                if (!marker.getLatLng().equals(pos)) {
+                    marker.setLatLng(pos)
+                }
+                marker.setIcon(icon)
             } else {
                 const marker = L.marker(pos, { icon }).addTo(map)
                 marker.on('click', () => (this.mapState.selectedUser = user))
@@ -152,13 +176,16 @@ class MapService {
     destroy() {
         MapUpdateService.stop()
 
-        this.markerRefs.events.forEach(marker => this.mapRef.value.removeLayer(marker))
-        this.markerRefs.users.forEach(marker => this.mapRef.value.removeLayer(marker))
-        this.markerRefs.events.clear()
-        this.markerRefs.users.clear()
+        const map = this.mapRef.value
+        if (map) {
+            map.stop() // cancel any pan/zoom animations
 
-        if (this.mapRef.value) {
-            this.mapRef.value.remove()
+            this.markerRefs.events.forEach(marker => map.removeLayer(marker))
+            this.markerRefs.users.forEach(marker => map.removeLayer(marker))
+            this.markerRefs.events.clear()
+            this.markerRefs.users.clear()
+
+            map.remove()
             this.mapRef.value = null
         }
     }

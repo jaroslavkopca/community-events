@@ -65,7 +65,6 @@ public class TokenService {
     }
 
     public TokenResponseDTO createTokenResponse(String accessToken) {
-        return new TokenResponseDTO(accessToken, "Bearer",
-                (int) jwtProperties.getAccessTokenExpirationMinutes() * 60);
+        return new TokenResponseDTO(accessToken, "Bearer", 0);
     }
 }

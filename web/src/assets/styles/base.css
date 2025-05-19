@@ -42,37 +42,58 @@ html, body {
   transition: background-color 0.3s, color 0.3s;
 }
 
+
+/* Event marker (emoji style) */
+.event-icon {
+  background: #fffbe6;
+  border: 2px solid #ffc107;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+  color: #333;
+  transition: transform 0.2s ease;
+}
+
+.event-icon:hover {
+  transform: scale(1.1);
+}
+
+/* Container for event marker icon (Leaflet divIcon class) */
 .event-marker-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: white;
   border-radius: 50%;
-  border: 1px solid black;
-  width: 28px;
-  height: 28px;
-  font-size: 16px;
-  box-shadow: 0 0 2px rgba(0,0,0,0.4);
+  width: 32px;
+  height: 32px;
 }
 
-.event-icon {
-  pointer-events: none;
-  user-select: none;
-}
-
+/* User avatar marker wrapper */
 .user-avatar-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: white;
+  background: #fff;
+  border: 2px solid #ffc107;
   border-radius: 50%;
   overflow: hidden;
-  width: 32px;
-  height: 32px;
-  box-shadow: 0 0 2px rgba(0,0,0,0.4);
+  width: 36px;
+  height: 36px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s ease;
 }
 
-.user-avatar-icon img.avatar {
+.user-avatar-icon:hover {
+  transform: scale(1.1);
+}
+
+/* Avatar image */
+.user-avatar-icon .avatar {
   width: 100%;
   height: 100%;
   object-fit: cover;

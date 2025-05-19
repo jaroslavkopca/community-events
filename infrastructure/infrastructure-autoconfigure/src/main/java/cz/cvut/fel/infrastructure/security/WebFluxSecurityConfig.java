@@ -36,8 +36,10 @@ public class WebFluxSecurityConfig {
                 .cors(Customizer.withDefaults())
                 .csrf(csrf -> csrf.disable())
                 .authorizeExchange(exchanges -> exchanges
-                        .pathMatchers("/api/sse/**").authenticated()
-                        .anyExchange().permitAll()
+                        .pathMatchers("/auth-server/custom/login", "/auth-server/custom/register", "/custom/logout").permitAll()
+                        .pathMatchers("/ws/**").permitAll()
+                        .pathMatchers("/api/**").authenticated()
+                        .anyExchange().denyAll()
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> {})

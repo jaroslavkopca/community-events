@@ -38,8 +38,9 @@ public class ServletSecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/auth/validateUser").permitAll()
-                        .requestMatchers("/auth/register").permitAll()
+                        .requestMatchers("/custom/login").permitAll()
+                        .requestMatchers("/custom/register").permitAll()
+                        .requestMatchers("/token/refresh").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth -> oauth
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter))
