@@ -33,3 +33,11 @@ internal:
     client-id: map-service
     client-secret: map-secret
     token-uri: http://localhost:8090/oauth2/token
+
+logging:
+  level:
+    root: INFO
+    #    org.springframework.web.reactive: DEBUG
+    #    org.springframework.cloud.gateway: DEBUG
+    org.springframework.security: DEBUG
+    cvut.fel.cz.gateway: DEBUG

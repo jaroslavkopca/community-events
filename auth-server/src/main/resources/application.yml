@@ -1,6 +1,16 @@
 server:
   port: 8090
 
+spring:
+  application:
+    name: auth-server
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8090
+
 jwt:
   issuer: http://localhost:8090
   access-token-expiration-minutes: 30
@@ -11,3 +21,8 @@ internal:
     client-id: auth-server
     client-secret: auth-server-secret
     token-uri: http://localhost:8090/oauth2/token
+
+logging:
+  level:
+    org.springframework.security: DEBUG
+    org.springframework.security.oauth2: DEBUG

@@ -34,6 +34,7 @@ export const useAuthStore = defineStore('auth', {
     },
 
     actions: {
+        // TODO do not decode token, request /me endpoint
         setNewToken(token) {
             const decoded = jwtDecode(token)
             this.token = token
@@ -77,7 +78,7 @@ export const useAuthStore = defineStore('auth', {
             if (token) {
                 try {
                     const decoded = jwtDecode(token)
-                    if (decoded.exp * 1000 > Date.now()) {
+                    if (decoded. exp * 1000 > Date.now()) {
                         this.setNewToken(token)
                         return
                     }
@@ -90,7 +91,6 @@ export const useAuthStore = defineStore('auth', {
         },
 
         async refreshAccessToken() {
-            // Check if any cookies exist (optional: look for specific refresh cookie name)
             if (!document.cookie || document.cookie.trim() === '') {
                 return
             }

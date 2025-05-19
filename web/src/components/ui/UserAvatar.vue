@@ -1,12 +1,14 @@
 <template>
   <img
-      :src="avatarUrl || '/default-avatar.png'"
+      :src="avatarUrl || defaultAvatar"
       alt="User Avatar"
       class="avatar"
   />
 </template>
 
 <script setup>
+import defaultAvatar from '@/assets/default-avatar.png'
+
 defineProps({
   avatarUrl: String
 })

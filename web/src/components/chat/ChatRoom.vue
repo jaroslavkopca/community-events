@@ -10,6 +10,9 @@
     </div>
 
     <div class="messages" ref="container" @scroll="handleScroll">
+      <div v-if="messages.length === 0" class="no-messages-placeholder">
+        This is the beginning of your conversation. Say hi 👋
+      </div>
       <div v-for="(msg, idx) in messages" :key="msg.id" class="fade-in">
         <div v-if="idx === unreadSeparatorIndex" class="unread-separator">Unread messages</div>
         <ChatMessage :chat="chat" :message="msg" :currentUserId="auth.userId" />
@@ -57,6 +60,60 @@ const unreadSeparatorIndex = ref(null)
 
 let typingTimeout = null
 
+function send() {
+  if (!text.value.trim()) return
+  ChatSocketService.sendMessage(props.chat.id, text.value)
+  text.value = ''
+}
+
+
+function handleScroll() {
+  if (container.value.scrollTop === 0) {
+    ChatMessageService.loadMessages(props.chat.id, { prepend: true })
+  }
+  notifySeen()
+}
+
+function scrollToBottom(force = false) {
+  nextTick(() => {
+    const el = container.value
+    if (el) {
+      const shouldScroll = isAtBottom() || force
+      if (shouldScroll || messages.value.length < 5) {
+        el.scrollTop = el.scrollHeight
+      }
+    }
+  })
+}
+
+function isAtBottom() {
+  const el = container.value
+  return el && el.scrollHeight - el.scrollTop - el.clientHeight < 100
+}
+
+function scrollToUnreadSeparator() {
+  nextTick(() => {
+    if (unreadSeparatorIndex.value == null || unreadSeparatorIndex.value < 0) return
+    const allElems = container.value?.querySelectorAll('.fade-in')
+    const target = allElems?.[unreadSeparatorIndex.value]
+    if (target) {
+      target.scrollIntoView({ behavior: 'auto', block: 'center' })
+    }
+  })
+}
+
+function notifySeen() {
+  ChatSocketService.notifySeen(props.chat.id, auth.userId)
+}
+
+const typingParticipants = computed(() => {
+  const typing = chatStore.typing[props.chat.id] || new Set()
+  return chat.value?.participantIds
+      ?.filter(id => typing.has(id) && id !== auth.userId)
+      .map(id => userStore.users[id])
+      .filter(Boolean) || []
+})
+
 function computeUnreadSeparatorIndex() {
   const lastSeen = chat.value?.lastReadTimestamps?.[auth.userId]
   unreadSeparatorIndex.value = messages.value.findIndex(m => new Date(m.timestamp) > new Date(lastSeen))
@@ -77,43 +134,6 @@ function seenMarkersAtIndex(index) {
       })
       .map(id => userStore.users[id])
       .filter(Boolean)
-}
-
-function isAtBottom() {
-  const el = container.value
-  return el && el.scrollHeight - el.scrollTop - el.clientHeight < 50
-}
-
-function scrollToBottom() {
-  nextTick(() => {
-    if (container.value) container.value.scrollTop = container.value.scrollHeight
-  })
-}
-
-function notifySeen() {
-  ChatSocketService.notifySeen(props.chat.id, auth.userId)
-}
-
-function handleScroll() {
-  if (container.value.scrollTop === 0) {
-    ChatMessageService.loadMessages(props.chat.id, { prepend: true })
-  }
-  if (isAtBottom()) notifySeen()
-}
-
-const typingParticipants = computed(() => {
-  const typing = chatStore.typing[props.chat.id] || new Set()
-  return chat.value?.participantIds
-      ?.filter(id => typing.has(id) && id !== auth.userId)
-      .map(id => userStore.users[id])
-      .filter(Boolean) || []
-})
-
-function send() {
-  if (!text.value.trim()) return
-  ChatSocketService.sendMessage(props.chat.id, text.value)
-  text.value = ''
-  computeUnreadSeparatorIndex()
 }
 
 function handleKey(e) {
@@ -138,7 +158,7 @@ watch(typingParticipants, (newVal, oldVal) => {
 
 watch(() => messages.value.length, (newLen, oldLen) => {
   if (newLen > oldLen) {
-    if (isAtBottom()) scrollToBottom()
+    scrollToBottom()
   }
 })
 
@@ -146,6 +166,7 @@ onMounted(async () => {
   ChatMessageService.reset(props.chat.id)
   await ChatMessageService.loadMessages(props.chat.id)
   computeUnreadSeparatorIndex()
+  scrollToUnreadSeparator()
 })
 </script>
 
@@ -245,6 +266,14 @@ onMounted(async () => {
   background: #ccc;
   margin: 0 12px;
   opacity: 0.4;
+}
+
+
+.no-messages-placeholder {
+  text-align: center;
+  color: #888;
+  font-style: italic;
+  margin: 2rem 0;
 }
 
 
