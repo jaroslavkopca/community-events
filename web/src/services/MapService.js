@@ -133,7 +133,16 @@ class MapService {
                 marker.setIcon(icon)
             } else {
                 const marker = L.marker(pos, { icon }).addTo(map)
-                marker.on('click', () => (this.mapState.selectedEvent = event))
+                marker.on('click', () => {
+                    if (this.mapState.selectedEvent?.id === event.id) {
+                        this.mapState.selectedEvent = null
+                        setTimeout(() => {
+                            this.mapState.selectedEvent = event
+                        }, 0)
+                    } else {
+                        this.mapState.selectedEvent = event
+                    }
+                })
                 markers.set(event.id, marker)
             }
         })
@@ -167,7 +176,16 @@ class MapService {
                 marker.setIcon(icon)
             } else {
                 const marker = L.marker(pos, { icon }).addTo(map)
-                marker.on('click', () => (this.mapState.selectedUser = user))
+                marker.on('click', () => {
+                    if (this.mapState.selectedUser?.id === user.id) {
+                        this.mapState.selectedUser = null
+                        setTimeout(() => {
+                            this.mapState.selectedUser = user
+                        }, 0)
+                    } else {
+                        this.mapState.selectedUser = user
+                    }
+                })
                 markers.set(user.id, marker)
             }
         })

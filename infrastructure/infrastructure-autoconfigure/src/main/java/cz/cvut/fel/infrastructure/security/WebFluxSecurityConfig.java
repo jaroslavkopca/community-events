@@ -14,7 +14,7 @@ import org.springframework.web.cors.reactive.CorsConfigurationSource;
 import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource;
 
 /**
- * Auto-configure security settings for reactive (WebFlux-based) applications.
+ * Configure security settings for reactive (WebFlux-based) applications.
  */
 @AutoConfiguration
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.REACTIVE)
@@ -38,7 +38,7 @@ public class WebFluxSecurityConfig {
                 .authorizeExchange(exchanges -> exchanges
                         .pathMatchers("/auth-server/custom/login", "/auth-server/custom/register", "/custom/logout").permitAll()
                         .pathMatchers("/ws/**").permitAll()
-                        .pathMatchers("/api/**").authenticated()
+                        .pathMatchers("/api/**", "/auth-server/**").authenticated()
                         .anyExchange().denyAll()
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2

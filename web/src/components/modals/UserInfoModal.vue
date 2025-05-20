@@ -1,16 +1,13 @@
 <template>
-  <BaseModal :title="user.name" @close="$emit('close')">
-    <div class="modal-body">
+  <BaseModal :title="user.username">
       <UserAvatar :avatar-url="user.avatarUrl" size="64" />
       <UserStatusTag :status="user.status" />
-
       <InviteButton @click="invite">Invite to Event</InviteButton>
-    </div>
   </BaseModal>
 </template>
 
 <script setup>
-import {defineEmits, defineProps} from 'vue'
+import {defineProps} from 'vue'
 import BaseModal from '@/components/modals/BaseModal.vue'
 import UserAvatar from '@/components/ui/UserAvatar.vue'
 import UserStatusTag from '@/components/ui/UserStatusTag.vue'
@@ -21,8 +18,6 @@ const props = defineProps({
   user: Object,
   canInvite: Boolean
 })
-
-const emit = defineEmits(['close'])
 
 const invite = async () => {
   try {
@@ -35,11 +30,5 @@ const invite = async () => {
 </script>
 
 <style scoped>
-.modal-body {
-  text-align: center;
-}
-.invite-btn {
-  margin-top: 16px;
-  width: 100%;
-}
+
 </style>
