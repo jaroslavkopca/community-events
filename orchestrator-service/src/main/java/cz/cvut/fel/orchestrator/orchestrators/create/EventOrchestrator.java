@@ -5,7 +5,6 @@ import cz.cvut.fel.infrastructure.dto.kafka.events.EventDeletedEvent;
 import cz.cvut.fel.infrastructure.request.http.RestClientFactory;
 import cz.cvut.fel.infrastructure.request.response.ServiceResponse;
 import jakarta.annotation.Resource;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;

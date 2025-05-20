@@ -1,5 +1,5 @@
 <template>
-  <BaseModal :title="event.title" @close="$emit('close')">
+  <BaseModal :title="event.title">
     <p class="category">{{ categoryEmoji(event.category) }} {{ event.category }}</p>
     <p class="desc">{{ event.description }}</p>
 
@@ -14,6 +14,7 @@
 import BaseModal from '@/components/modals/BaseModal.vue'
 
 const props = defineProps({ event: Object })
+// Bad... :)
 const categoryEmoji = (cat) => ({
   PARTY: '🎉',
   HOBBY: '🎨',

@@ -42,9 +42,8 @@ public class UserController {
 
     @PutMapping
     public ServiceResponse<Void> updateUser(@Valid @RequestBody UserDTO userDTO) {
-        return requestHandler.handle(() -> {
+        return requestHandler.handleVoid(() -> {
                     userService.updateUser(userDTO);
-                    return null;
                 })
                 .error("user.update.failure")
                 .success("user.update.success", r -> null);
@@ -52,9 +51,8 @@ public class UserController {
 
     @DeleteMapping("/{id}")
     public ServiceResponse<Void> deleteUser(@PathVariable Long id) {
-        return requestHandler.handle(() -> {
+        return requestHandler.handleVoid(() -> {
                     userService.deleteUser(id);
-                    return null;
                 })
                 .error("user.delete.failure")
                 .success("user.delete.success", r -> null);
