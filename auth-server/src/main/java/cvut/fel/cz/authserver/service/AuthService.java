@@ -4,7 +4,9 @@ import cvut.fel.cz.authserver.utils.CookieUtil;
 import cvut.fel.cz.authserver.utils.CoreAuthClient;
 import cvut.fel.cz.authserver.utils.TokenBlacklist;
 import cz.cvut.fel.infrastructure.dto.kafka.message.UpdateMessage;
+import cz.cvut.fel.infrastructure.dto.model.UserDTO;
 import cz.cvut.fel.infrastructure.dto.request.LoginRequestDTO;
+import cz.cvut.fel.infrastructure.dto.request.RegisterUserRequestDTO;
 import cz.cvut.fel.infrastructure.dto.response.AuthenticatedUserDTO;
 import cz.cvut.fel.infrastructure.dto.response.TokenResponseDTO;
 import cz.cvut.fel.infrastructure.dto.utils.SecurityUtils;
@@ -13,6 +15,7 @@ import cz.cvut.fel.infrastructure.request.exception.ServiceHttpException;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -85,4 +88,9 @@ public class AuthService {
         secureKafkaTemplate.send("community-events.client-updates",
                 new UpdateMessage("USER_TOKEN", "user/token/" + userId, Map.of("token", accessToken)));
     }
+
+    public UserDTO register(@Valid RegisterUserRequestDTO request) {
+        return coreAuthClient.registerUser(request);
+    }
+
 }
