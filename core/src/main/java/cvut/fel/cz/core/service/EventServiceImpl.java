@@ -1,6 +1,7 @@
 package cvut.fel.cz.core.service;
 
 import cvut.fel.cz.core.mapper.EventMapper;
+import cvut.fel.cz.core.mapper.RequestMapper;
 import cvut.fel.cz.core.model.Event;
 import cvut.fel.cz.core.model.Location;
 import cvut.fel.cz.core.model.User;
@@ -26,9 +27,12 @@ import jakarta.transaction.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
+@Slf4j
 @Service
 public class EventServiceImpl implements EventService {
 
@@ -39,11 +43,15 @@ public class EventServiceImpl implements EventService {
     @Resource
     private UserRepository userRepository;
     @Resource
+    private RequestService requestService;
+    @Resource
     private EventMapper eventMapper;
     @Resource
     private SecureKafkaTemplate secureKafkaTemplate;
     @Resource
     private PermissionChecker permissionChecker;
+    @Autowired
+    private RequestMapper requestMapper;
 
     @Override
     @Transactional
@@ -107,7 +115,6 @@ public class EventServiceImpl implements EventService {
         if (!organizer.getOrganizedEvent().getId().equals(eventId) || !permissionChecker.requireRole(UserRole.ORGANIZER)) {
             throw new UnauthorizedException("User is not organizing this event.");
         }
-        eventRepository.delete(event);
 
         organizer.setOrganizedEvent(null);
         userService.updateUserStatus(organizer, new UserStatusUpdateRequestDTO(UserStatus.ONLINE.name(),
@@ -118,6 +125,8 @@ public class EventServiceImpl implements EventService {
             userService.updateUserStatus(participant, new UserStatusUpdateRequestDTO(UserStatus.ONLINE.name(),
                     null, null));
         });
+
+        eventRepository.delete(event);
 
         secureKafkaTemplate.send("event-deleted",
                 new EventDeletedEvent(EventDTO.builder()

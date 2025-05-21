@@ -31,19 +31,12 @@ public class RequestServiceImpl implements RequestService {
 
     @Resource
     private RequestRepository requestRepository;
-
     @Resource
     private EventRepository eventRepository;
-
     @Resource
     private UserRepository userRepository;
-
-    @Resource
-    private UserService userService;
-
     @Resource
     private RequestMapper requestMapper;
-
     @Resource
     private SecureKafkaTemplate secureKafkaTemplate;
 
@@ -167,6 +160,12 @@ public class RequestServiceImpl implements RequestService {
         }
 
         return modifyRequestStatus(request, RequestStatus.DENIED);
+    }
+
+    public RequestDTO expireRequest(Long requestId) {
+        Request request = requestRepository.findById(requestId)
+                .orElseThrow(() -> new EntityNotFoundException("request.not.found"));
+        return modifyRequestStatus(request, RequestStatus.EXPIRED);
     }
 
     @Override

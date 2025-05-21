@@ -38,23 +38,23 @@ public class RequestOrchestratorHandler {
     public void handleRequestStatusModify(RequestDTO dto, String status) {
         updateRequestStatus(dto.getId(), status);
         switch (status) {
-        case "PENDING" -> {
-            // No action needed
-        }
-        case "ACCEPTED" -> {
-            addUserToEvent(dto);
-        }
-        case "DENIED" -> {
-            deactivateChat(dto);
-        }
-        case "CANCELLED" -> {
-            deactivateChat(dto);
-            scheduler.schedule(() -> handleRequestStatusModify(dto, "EXPIRED"),
-                    java.util.Date.from(java.time.Instant.now().plus(Duration.ofSeconds(5))));
-        }
-        case "EXPIRED" -> {
-            deleteRequest(dto.getId());
-        }
+            case "PENDING" -> {
+                // No action needed
+            }
+            case "ACCEPTED" -> {
+                addUserToEvent(dto);
+            }
+            case "DENIED" -> {
+                deactivateChat(dto);
+            }
+            case "CANCELLED" -> {
+                deactivateChat(dto);
+                scheduler.schedule(() -> handleRequestStatusModify(dto, "EXPIRED"),
+                        java.util.Date.from(java.time.Instant.now().plus(Duration.ofSeconds(5))));
+            }
+            case "EXPIRED" -> {
+                deleteRequest(dto.getId());
+            }
         }
 
         dto.setStatus(status);

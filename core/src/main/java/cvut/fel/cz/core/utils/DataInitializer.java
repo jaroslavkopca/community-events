@@ -4,21 +4,16 @@ import cvut.fel.cz.core.mapper.RegisterUserMapper;
 import cvut.fel.cz.core.model.Address;
 import cvut.fel.cz.core.model.Event;
 import cvut.fel.cz.core.model.Location;
-import cvut.fel.cz.core.model.Request;
 import cvut.fel.cz.core.model.User;
 import cvut.fel.cz.core.model.enums.EventCategory;
 import cvut.fel.cz.core.model.enums.EventStatus;
 import cvut.fel.cz.core.model.enums.EventVisibility;
-import cvut.fel.cz.core.model.enums.RequestStatus;
-import cvut.fel.cz.core.model.enums.RequestType;
 import cvut.fel.cz.core.repository.EventRepository;
-import cvut.fel.cz.core.repository.RequestRepository;
 import cvut.fel.cz.core.repository.UserRepository;
 import cz.cvut.fel.infrastructure.dto.request.RegisterUserRequestDTO;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.ThreadLocalRandom;
@@ -31,7 +26,7 @@ public class DataInitializer {
 
     private final UserRepository userRepository;
     private final EventRepository eventRepository;
-    private final RequestRepository requestRepository;
+//    private final RequestRepository requestRepository;
 
     @Resource
     private RegisterUserMapper registerUserMapper = new RegisterUserMapper();
@@ -106,24 +101,24 @@ public class DataInitializer {
 //        eventRepository.saveAll(events);
 
         // Add participants and requests
-        for (Event event : events) {
-            List<User> possibleParticipants = users.subList(10, 25);
-            Collections.shuffle(possibleParticipants);
-
-            for (int j = 0; j < 5; j++) {
-                User participant = possibleParticipants.get(j);
-                event.getParticipants().add(participant);
-
-                Request request = new Request();
-                request.setRequester(participant);
-                request.setRecipient(event.getOrganizer());
-                request.setType(RequestType.APPLICATION);
-                request.setStatus(randomEnum(RequestStatus.class));
-                request.setEvent(event);
-
-                requestRepository.save(request);
-            }
-        }
+//        for (Event event : events) {
+//            List<User> possibleParticipants = users.subList(10, 25);
+//            Collections.shuffle(possibleParticipants);
+//
+//            for (int j = 0; j < 5; j++) {
+//                User participant = possibleParticipants.get(j);
+//                event.getParticipants().add(participant);
+//
+//                Request request = new Request();
+//                request.setRequester(participant);
+//                request.setRecipient(event.getOrganizer());
+//                request.setType(RequestType.APPLICATION);
+//                request.setStatus(randomEnum(RequestStatus.class));
+//                request.setEvent(event);
+//
+//                requestRepository.save(request);
+//            }
+//        }
 
         userRepository.saveAll(users);
         eventRepository.saveAll(events);
