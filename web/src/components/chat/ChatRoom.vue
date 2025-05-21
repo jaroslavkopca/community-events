@@ -1,16 +1,25 @@
 <template>
   <div class="chat-room">
     <div class="top-bar">
-      <button class="back-button" @click="$emit('back')">←</button>
-      <span class="chat-title">Chat with {{ chat?.title }}</span>
+      <button class="back-button" @click="router.push({ name: 'chat-home' })">←</button>
+      <span class="chat-title">
+        {{ loading ? 'Loading...' : chat?.title || 'Chat' }}
+      </span>
       <div class="event-info" v-if="chat?.active">
-        <!-- Placeholder for event title or status -->
         <span class="event-label">Event Info</span>
       </div>
     </div>
 
-    <div class="messages" ref="container" @scroll="handleScroll">
-      <div v-if="messages.length === 0" class="no-messages-placeholder">
+    <div v-if="loading" class="messages flex items-center justify-center text-gray-500 text-sm">
+      Loading chat...
+    </div>
+
+    <div v-else-if="error" class="messages flex items-center justify-center text-red-500 text-sm">
+      {{ error }}
+    </div>
+
+    <div v-else class="messages" ref="container" @scroll="handleScroll">
+      <div v-if="messages?.length === 0" class="no-messages-placeholder">
         This is the beginning of your conversation. Say hi 👋
       </div>
       <div v-for="(msg, idx) in messages" :key="msg.id" class="fade-in">
@@ -20,7 +29,8 @@
       </div>
       <TypingBubble v-for="user in typingParticipants" :key="user.id" :user="user" :isMine="user.id === auth.userId" />
     </div>
-    <form class="input-row" @submit.prevent="send" v-if="chat?.active">
+
+    <form class="input-row" @submit.prevent="send" v-if="chat?.active && !loading && !error">
       <input
           v-model="text"
           type="text"
@@ -30,48 +40,60 @@
       />
       <button class="send-button" type="submit">➤</button>
     </form>
-    <div class="inactive-warning" v-else>
+
+    <div v-else-if="!loading && chat && !chat.active" class="inactive-warning">
       This chat is inactive. You cannot send messages.
     </div>
-
   </div>
 </template>
+
+
 <script setup>
 import {computed, nextTick, onMounted, ref, watch} from 'vue'
 import {useChatStore} from '@/store/chatStore.js'
 import {useAuthStore} from '@/auth/auth.js'
+import {useUserStore} from '@/store/userStore.js'
 import ChatSocketService from '@/services/chat/ChatSocketService.js'
 import ChatMessageService from '@/services/chat/ChatMessageService.js'
-import ChatMessage from '@/components/chat/ChatMessage.vue'
-import SeenMarker from '@/components/chat/SeenMarker.vue'
+import chatMessageService from '@/services/chat/ChatMessageService.js'
 import TypingBubble from '@/components/chat/TypingBubble.vue'
-import {useUserStore} from "@/store/userStore.js";
+import SeenMarker from '@/components/chat/SeenMarker.vue'
+import ChatMessage from '@/components/chat/ChatMessage.vue'
+import router from '@/router'
 
-const props = defineProps({ chat: Object })
-const container = ref()
-const text = ref('')
 const chatStore = useChatStore()
 const userStore = useUserStore()
 const auth = useAuthStore()
 
-const chat = computed(() => chatStore.chats.find(c => c.id === props.chat.id))
-const messages = computed(() => chatStore.messages[props.chat.id] || [])
-const unreadSeparatorIndex = ref(null)
+const props = defineProps({ chatId: String })
 
+const chat = computed(() => chatStore.chats[props.chatId])
+
+const messages = computed(() => {
+  const raw = chat.value?.messages || {}
+  return Object.values(raw).sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp))
+})
+
+const error = ref(null)
+const loading = ref(false)
+const container = ref()
+const text = ref('')
+const unreadSeparatorIndex = ref(null)
 let typingTimeout = null
 
 function send() {
   if (!text.value.trim()) return
-  ChatSocketService.sendMessage(props.chat.id, text.value)
+  ChatSocketService.sendMessage(props.chatId, text.value)
   text.value = ''
 }
 
-
 function handleScroll() {
   if (container.value.scrollTop === 0) {
-    ChatMessageService.loadMessages(props.chat.id, { prepend: true })
+    ChatMessageService.loadMessages(props.chatId, { prepend: true })
   }
-  notifySeen()
+  if (isAtBottom()) {
+    notifySeen()
+  }
 }
 
 function scrollToBottom(force = false) {
@@ -82,6 +104,7 @@ function scrollToBottom(force = false) {
       if (shouldScroll || messages.value.length < 5) {
         el.scrollTop = el.scrollHeight
       }
+      notifySeen()
     }
   })
 }
@@ -103,11 +126,12 @@ function scrollToUnreadSeparator() {
 }
 
 function notifySeen() {
-  ChatSocketService.notifySeen(props.chat.id, auth.userId)
+  chatStore.resetUnreadCount(props.chatId)
+  ChatSocketService.notifySeen(props.chatId, auth.userId)
 }
 
 const typingParticipants = computed(() => {
-  const typing = chatStore.typing[props.chat.id] || new Set()
+  const typing = chatStore.typing[props.chatId] || new Set()
   return chat.value?.participantIds
       ?.filter(id => typing.has(id) && id !== auth.userId)
       .map(id => userStore.users[id])
@@ -116,7 +140,9 @@ const typingParticipants = computed(() => {
 
 function computeUnreadSeparatorIndex() {
   const lastSeen = chat.value?.lastReadTimestamps?.[auth.userId]
-  unreadSeparatorIndex.value = messages.value.findIndex(m => new Date(m.timestamp) > new Date(lastSeen))
+  if (!lastSeen) return
+  const index = messages.value.findIndex(m => new Date(m.timestamp) > new Date(lastSeen))
+  unreadSeparatorIndex.value = index >= 0 ? index : null
 }
 
 function seenMarkersAtIndex(index) {
@@ -128,7 +154,7 @@ function seenMarkersAtIndex(index) {
   return chat.value.participantIds
       .filter(id => id !== auth.userId)
       .filter(id => {
-        const seenTime = new Date(chat.value.lastReadTimestamps?.[id] || 0)
+        const seenTime = new Date(chat.value?.lastReadTimestamps?.[id] || 0)
         const nextMsg = messages.value?.[index + 1]
         return currentTime <= seenTime && (!nextMsg || new Date(nextMsg.timestamp) > seenTime)
       })
@@ -140,14 +166,14 @@ function handleKey(e) {
   const value = e.target.value.trim()
 
   if ((e.key === 'Backspace' || e.key === 'Enter') && value.length > 0) {
-    ChatSocketService.notifyTyping(props.chat.id, false)
+    ChatSocketService.notifyTyping(props.chatId, false)
     clearTimeout(typingTimeout)
   } else if (value.length > 0) {
-    ChatSocketService.notifyTyping(props.chat.id, true)
+    ChatSocketService.notifyTyping(props.chatId, true)
 
     clearTimeout(typingTimeout)
     typingTimeout = setTimeout(() => {
-      ChatSocketService.notifyTyping(props.chat.id, false)
+      ChatSocketService.notifyTyping(props.chatId, false)
     }, 2000)
   }
 }
@@ -156,19 +182,35 @@ watch(typingParticipants, (newVal, oldVal) => {
   if (newVal.length && newVal.length !== oldVal.length) scrollToBottom()
 })
 
-watch(() => messages.value.length, (newLen, oldLen) => {
-  if (newLen > oldLen) {
-    scrollToBottom()
-  }
-})
+watch(() => messages.value?.length ?? 0,
+    (newLen, oldLen) => {
+      if (newLen > oldLen) {
+        scrollToBottom()
+      }
+    }
+)
 
 onMounted(async () => {
-  ChatMessageService.reset(props.chat.id)
-  await ChatMessageService.loadMessages(props.chat.id)
-  computeUnreadSeparatorIndex()
-  scrollToUnreadSeparator()
+  loading.value = true
+  try {
+    if (!chat.value) {
+      await chatStore.fetchChat(props.chatId)
+    }
+    chatMessageService.reset(props.chatId)
+    await ChatMessageService.loadMessages(props.chatId)
+    computeUnreadSeparatorIndex()
+    await nextTick()
+    scrollToUnreadSeparator()
+  } catch (e) {
+    console.error('Failed to load chat:', e)
+    error.value = 'Failed to load chat.'
+  } finally {
+    loading.value = false
+  }
 })
 </script>
+
+
 
 
 <style scoped>

@@ -21,20 +21,15 @@ export const useAuthStore = defineStore('auth', {
     }),
 
     getters: {
+
         isAuthenticated: (state) => {
-            if (!state.token) return false
-            try {
-                const decoded = jwtDecode(state.token)
-                return decoded.exp * 1000 > Date.now()
-            } catch {
-                return false
-            }
+            return state.token;
         },
-        isOrganizer: (state) => state.roles?.includes('ORGANIZER')
+        isOrganizer: (state) => state.roles?.includes('ORGANIZER'),
+        isParticipant: (state) => state.status === 'PARTICIPATING'
     },
 
     actions: {
-        // TODO do not decode token, request /me endpoint
         setNewToken(token) {
             const decoded = jwtDecode(token)
             this.token = token

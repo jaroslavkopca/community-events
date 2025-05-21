@@ -19,4 +19,21 @@ public class ClientUpdateListener {
         broadcaster.emit(topic, payload);
     }
 
+    @KafkaListener(topics = "community-events.request-updates", groupId = "gateway")
+    public void handleRequestUpdate(UpdateMessage message) {
+        String topic = (String) message.topic();
+        Object payload = message.payload();
+
+        broadcaster.emit(topic, payload);
+    }
+
+    @KafkaListener(topics = "community-events.map-updates", groupId = "gateway")
+    public void handleMapUpdate(UpdateMessage message) {
+        String topic = (String) message.topic();
+        Object payload = message.payload();
+
+        broadcaster.emit(topic, payload);
+    }
+
+
 }

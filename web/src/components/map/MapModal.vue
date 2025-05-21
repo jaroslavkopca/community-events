@@ -14,6 +14,7 @@ import EventInfoModal from '@/components/modals/EventInfoModal.vue'
 import UserAccountModal from '@/components/modals/UserAccountModal.vue'
 import EventCreateModal from '@/components/modals/CreateEventModal.vue'
 import OrganizerEventModal from '@/components/modals/OrganizerEventModal.vue'
+import RequestModal from '@/components/modals/RequestModal.vue'
 
 const props = defineProps({
   type: String,
@@ -30,6 +31,7 @@ const modalComponent = computed(() => {
     case 'account': return UserAccountModal
     case 'create-event': return EventCreateModal
     case 'organizer-event': return OrganizerEventModal
+    case 'requests': return RequestModal
     default: return null
   }
 })

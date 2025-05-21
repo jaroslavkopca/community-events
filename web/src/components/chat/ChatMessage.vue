@@ -1,7 +1,7 @@
 <template>
-  <div :class="['msg-wrapper', isMine ? 'outgoing' : 'incoming']">
+  <div v-if="chat" :class="['msg-wrapper', isMine ? 'outgoing' : 'incoming']">
     <div class="avatar">
-      {{ chat.title.charAt(0).toUpperCase() }}
+      {{ chat?.title?.charAt(0)?.toUpperCase() || '?' }}
     </div>
     <div class="msg-group">
       <div class="timestamp">{{ formatTime(message.timestamp) }}</div>

@@ -1,4 +1,5 @@
 import L from 'leaflet'
+import defaultAvatar from '@/assets/default-avatar.png'
 
 export function getEventIcon(category) {
     const iconMap = {
@@ -21,14 +22,41 @@ export function getEventIcon(category) {
 }
 
 
-export function getUserAvatarIcon(avatarUrl) {
-    const fallback = '/default-avatar.png'
-    const src = avatarUrl || fallback
+export function getUserAvatarIcon(avatarUrl, isPublic = false) {
+    const src = avatarUrl || defaultAvatar
+
+    const wrapper = document.createElement('div')
+    wrapper.style.position = 'relative'
+    wrapper.style.display = 'inline-block'
+
+    const img = document.createElement('img')
+    img.src = src
+    img.alt = 'avatar'
+    img.style.width = '48px'
+    img.style.height = '48px'
+    img.style.borderRadius = '50%'
+    img.style.border = '2px solid #ffc107'
+    img.style.objectFit = 'cover'
+
+    wrapper.appendChild(img)
+
+    if (isPublic) {
+        const statusDot = document.createElement('div')
+        statusDot.style.position = 'absolute'
+        statusDot.style.bottom = '2px'
+        statusDot.style.right = '2px'
+        statusDot.style.width = '12px'
+        statusDot.style.height = '12px'
+        statusDot.style.borderRadius = '50%'
+        statusDot.style.background = '#4caf50'
+        statusDot.style.border = '2px solid white'
+        wrapper.appendChild(statusDot)
+    }
 
     return L.divIcon({
-        className: 'user-avatar-icon-wrapper',
-        html: `<img src="${src}" alt="avatar" class="user-avatar-image" />`,
-        iconSize: [32, 32],
-        iconAnchor: [16, 16]
+        className: '',
+        html: wrapper.outerHTML,
+        iconSize: [28, 28],
+        iconAnchor: [14, 14]
     })
 }

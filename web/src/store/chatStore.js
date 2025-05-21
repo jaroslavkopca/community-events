@@ -1,91 +1,96 @@
-// stores/chatStore.js
 import {defineStore} from 'pinia'
+import api from '@/auth/api.js'
 import {useAuthStore} from '@/auth/auth.js'
 import {useUserStore} from '@/store/userStore.js'
 
 export const useChatStore = defineStore('chat', {
     state: () => ({
-        chats: /** @type {Chat[]} */ ([]),
-        messages: /** @type {{ [chatId: string]: ChatMessage[] }} */ ({}),
+        chats: /** @type {{ [id: string]: ChatDTO & { messages: { [msgId: string]: ChatMessage } } }} */ ({}),
         typing: /** @type {{ [chatId: string]: Set<number> }} */ ({}),
         unreadCounts: /** @type {{ [chatId: string]: number }} */ ({}),
     }),
 
     actions: {
-        // ─── CHATS ────────────────────────────────────────────
+        // ─── CRUD ─────────────────────────────────────────────
+        async fetchChat(id) {
+            const res = await api.get(`/api/chat/${id}`)
+            if (res.data?.success) this.updatePartial(id, res.data.payload)
+            return this.chats[id]
+        },
+
+        updatePartial(id, partial) {
+            if (!this.chats[id]) {
+                this.chats[id] = { ...partial, messages: {} }
+            } else {
+                const preservedMessages = this.chats[id].messages || {}
+                this.chats[id] = {
+                    ...this.chats[id],
+                    ...partial,
+                    messages: preservedMessages
+                }
+            }
+        },
+
+        // ─── CHATS ─────────────────────────────────────────────
         async setChats(chatList) {
-            this.chats = []
             const userStore = useUserStore()
             const myId = useAuthStore().userId
             const allParticipantIds = new Set()
 
             chatList.forEach(chat => {
                 chat.participantIds.forEach(id => allParticipantIds.add(id))
-                this.addChat(chat)
+                this.updatePartial(chat.id, chat)
             })
 
             await Promise.all([...allParticipantIds].map(id => userStore.fetchUser(id)))
 
-            this.chats.forEach(chat => {
+            Object.values(this.chats).forEach(chat => {
                 if (!chat.title) {
                     const otherId = chat.participantIds.find(id => id !== myId)
-                    const user = userStore.getById(otherId)
+                    const user = userStore.users[otherId]
                     chat.title = user?.username || `User ${otherId}`
                 }
             })
         },
 
-        addChat(chat) {
-            const exists = this.chats.some(c => c.id === chat.id)
-            if (!exists) {
-                this.chats.unshift(chat)
-                this.messages[chat.id] = this.messages[chat.id] || []
-            }
-        },
-
-        updateChat(chatUpdate) {
-            const chat = this.chats.find(c => c.id === chatUpdate.id)
-            if (!chat) return
-
-            if (typeof chatUpdate.active === 'boolean') chat.active = chatUpdate.active
-            if (chatUpdate.lastUpdated) chat.lastUpdated = chatUpdate.lastUpdated
-            if (chatUpdate.lastReadTimestamps) chat.lastReadTimestamps = chatUpdate.lastReadTimestamps
-
-            this.recountUnread(chat)
-        },
-
         // ─── MESSAGES ──────────────────────────────────────────
         setMessages(chatId, msgList) {
-            this.messages[chatId] = msgList
+            if (!this.chats[chatId]) return
+            const messageMap = {}
+            msgList.forEach(msg => {
+                messageMap[msg.id] = msg
+            })
+            this.chats[chatId].messages = messageMap
         },
 
         prependMessages(chatId, msgList) {
-            this.messages[chatId] = [...msgList, ...(this.messages[chatId] || [])]
+            if (!this.chats[chatId]) return
+            const messages = this.chats[chatId].messages || {}
+            msgList.forEach(msg => {
+                messages[msg.id] = msg
+            })
         },
 
         addMessage(chatId, msg) {
-            if (!this.messages[chatId]) this.messages[chatId] = []
-            this.messages[chatId].push(msg)
-
-            const chat = this.chats.find(c => c.id === chatId)
-            if (!chat) return
+            if (!this.chats[chatId]) return
+            if (!this.chats[chatId].messages) this.chats[chatId].messages = {}
+            this.chats[chatId].messages[msg.id] = msg
 
             const myId = useAuthStore().userId
-            const lastRead = chat.lastReadTimestamps?.[myId]
-
+            const lastRead = this.chats[chatId].lastReadTimestamps?.[myId]
             if (!lastRead || new Date(lastRead) < new Date(msg.timestamp)) {
                 this.incrementUnreadCount(chatId)
             }
 
-            chat.lastMessage = msg
-            chat.lastUpdated = msg.timestamp
+            this.chats[chatId].lastMessage = msg
+            this.chats[chatId].lastUpdated = msg.timestamp
         },
 
         processIncomingMessage(msg) {
             this.addMessage(msg.chatId, msg)
         },
 
-        // ─── UNREAD COUNTS ────────────────────────────────────
+        // ─── UNREAD COUNTS ─────────────────────────────────────
         setUnreadCount(chatId, count) {
             this.unreadCounts[chatId] = count
         },
@@ -94,19 +99,11 @@ export const useChatStore = defineStore('chat', {
             this.unreadCounts[chatId] = (this.unreadCounts[chatId] || 0) + 1
         },
 
-        recountUnread(chat) {
-            const myId = useAuthStore().userId
-            const lastSeen = chat.lastReadTimestamps?.[myId]
-            if (chat.lastMessage?.timestamp && lastSeen && new Date(chat.lastMessage.timestamp) <= new Date(lastSeen)) {
-                this.resetUnreadCount(chat.id)
-            }
-        },
-
         resetUnreadCount(chatId) {
             this.unreadCounts[chatId] = 0
         },
 
-        // ─── TYPING ───────────────────────────────────────────
+        // ─── TYPING ────────────────────────────────────────────
         updateTyping(chatId, userId, typing) {
             if (!this.typing[chatId]) this.typing[chatId] = new Set()
             if (typing) this.typing[chatId].add(userId)
@@ -115,6 +112,6 @@ export const useChatStore = defineStore('chat', {
 
         processTyping({ chatId, userId, typing }) {
             this.updateTyping(chatId, userId, typing)
-        },
+        }
     }
 })
