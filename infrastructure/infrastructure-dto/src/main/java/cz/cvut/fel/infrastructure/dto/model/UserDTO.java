@@ -13,7 +13,6 @@ public class UserDTO{
     @NotNull
     private String username;
     private String avatarUrl;
-    private String email;
     private List<String> roles;
     private String status;
 
