@@ -6,7 +6,6 @@ import cz.cvut.fel.infrastructure.request.response.ServiceResponse;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;
-import org.springframework.retry.annotation.Recover;
 import org.springframework.stereotype.Component;
 
 @Slf4j
@@ -17,15 +16,9 @@ public class UpdateCommandHandler {
     private RestClientFactory restClient;
 
     @KafkaListener(topics = "update-map-command", groupId = "orchestrator")
-//    @Retryable(value = Exception.class, maxAttempts = 3, backoff = @Backoff(delay = 2000, multiplier = 2))
     public void handleUpdateMap(UserStatusUpdatedEvent event) {
         ServiceResponse<Void> response = restClient.post("/api/map/visibility/user", event.userDTO(), Void.class);
         log.info("Map updated for user {}: {}", event.userDTO().getId(), response.getHttpStatus());
-    }
-
-    @Recover
-    public void recoverMap(Exception e, UserStatusUpdatedEvent event) {
-        log.error("Map update failed for user {} after retries: {}", event.userDTO().getId(), e.getMessage());
     }
 
 }
