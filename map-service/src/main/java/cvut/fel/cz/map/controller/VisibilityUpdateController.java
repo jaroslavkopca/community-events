@@ -23,18 +23,16 @@ public class VisibilityUpdateController {
 
     @PostMapping("/user")
     public ServiceResponse<?> updateUser(@RequestBody UserDTO user) {
-        return requestHandler.handle(() -> {
-            store.updateUser(user);
-            return null;
-        }).error("").success("", r -> null);
+        return requestHandler.handleVoid(() -> store.updateUser(user))
+                .error("")
+                .success("", r -> null);
     }
 
     @PostMapping("/event")
     public ServiceResponse<?> updateEvent(@RequestBody EventDTO event) {
-        return requestHandler.handle(() -> {
-            store.updateEvent(event);
-            return null;
-        }).error("").success("", r -> null);
+        return requestHandler.handleVoid(() -> store.updateEvent(event))
+                .error("")
+                .success("", r -> null);
     }
 
 }
