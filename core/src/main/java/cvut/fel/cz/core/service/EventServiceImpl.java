@@ -50,6 +50,9 @@ public class EventServiceImpl implements EventService {
     public EventDTO createEvent(EventCreateRequest req) {
         User organizer = getCurrentUser();
         permissionChecker.requireRole(UserRole.USER);
+        if (UserStatus.valueOf(SecurityUtils.getStatus()) == UserStatus.ORGANIZING || UserStatus.valueOf(SecurityUtils.getStatus()) == UserStatus.PARTICIPATING) {
+            throw new ServiceHttpException("User cannot be organizing or participating event.", HttpStatus.BAD_REQUEST);
+        }
 
         EventCategory category = parseCategory(req.getEventCategory());
         EventVisibility visibility = parseVisibility(req.getEventVisibility());
@@ -111,6 +114,11 @@ public class EventServiceImpl implements EventService {
                 event.getLocation().getLatitude(), event.getLocation().getLongitude()));
         userService.updateUserRole(organizer, UserRole.USER);
 
+        event.getParticipants().forEach(participant -> {
+            userService.updateUserStatus(participant, new UserStatusUpdateRequestDTO(UserStatus.ONLINE.name(),
+                    null, null));
+        });
+
         secureKafkaTemplate.send("event-deleted",
                 new EventDeletedEvent(EventDTO.builder()
                         .id(eventId)
@@ -132,7 +140,25 @@ public class EventServiceImpl implements EventService {
         return eventMapper.toDTO(user.getOrganizedEvent());
     }
 
+    @Override
+    @Transactional
+    public void addParticipant(Long eventId, Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ServiceHttpException("User not found", HttpStatus.NOT_FOUND));
+        Event event = eventRepository.findById(eventId)
+                .orElseThrow(() -> new ServiceHttpException("Event not found", HttpStatus.NOT_FOUND));
 
+        if (event.getParticipants().stream().anyMatch(p -> p.getId().equals(userId))) {
+            throw new ServiceHttpException("User is already a participant", HttpStatus.BAD_REQUEST);
+        }
+
+        event.getParticipants().add(user);
+        eventRepository.save(event);
+
+        userService.updateUserStatus(user,
+                new UserStatusUpdateRequestDTO(UserStatus.PARTICIPATING.name(), event.getLocation().getLatitude(),
+                        event.getLocation().getLongitude()));
+    }
 
     private User getCurrentUser() {
         return Optional.ofNullable(SecurityUtils.getUserId())

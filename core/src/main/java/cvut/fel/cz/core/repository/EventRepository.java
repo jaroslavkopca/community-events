@@ -10,4 +10,6 @@ public interface EventRepository extends GenericRepository<Event>{
 
     Optional<Event> findEventByOrganizer(AbstractUser user);
 
+    Optional<Event> findByOrganizerId(Long organizerId);
+
 }

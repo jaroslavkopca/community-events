@@ -4,12 +4,14 @@ import cvut.fel.cz.core.mapper.RegisterUserMapper;
 import cvut.fel.cz.core.mapper.UserMapper;
 import cvut.fel.cz.core.model.User;
 import cvut.fel.cz.core.model.enums.UserRole;
+import cvut.fel.cz.core.model.enums.UserStatus;
 import cvut.fel.cz.core.repository.UserRepository;
 import cz.cvut.fel.infrastructure.dto.model.UserDTO;
 import cz.cvut.fel.infrastructure.dto.request.LoginRequestDTO;
 import cz.cvut.fel.infrastructure.dto.request.RegisterUserRequestDTO;
 import cz.cvut.fel.infrastructure.dto.request.UserStatusUpdateRequestDTO;
 import cz.cvut.fel.infrastructure.dto.response.AuthenticatedUserDTO;
+import cz.cvut.fel.infrastructure.dto.utils.SecurityUtils;
 import cz.cvut.fel.infrastructure.request.exception.ServiceHttpException;
 import jakarta.annotation.Resource;
 import jakarta.transaction.Transactional;
@@ -111,6 +113,9 @@ public class UserServiceImpl implements UserService {
     public void updateUserStatus(Long userId, UserStatusUpdateRequestDTO request) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ServiceHttpException("User not found", HttpStatus.BAD_REQUEST));
+        if (UserStatus.valueOf(SecurityUtils.getStatus()) == UserStatus.ORGANIZING || UserStatus.valueOf(SecurityUtils.getStatus()) == UserStatus.PARTICIPATING) {
+            throw new ServiceHttpException("User cannot be organizing or participating event.", HttpStatus.BAD_REQUEST);
+        }
         userStatusService.updateUserStatus(user, request);
     }
 

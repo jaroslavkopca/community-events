@@ -12,4 +12,6 @@ public interface EventService {
     void updateEvent(EventDTO eventDTO);
     void deleteEvent(Long eventId);
     EventDTO getOrganizedEvent(Long userId);
+
+    void addParticipant(Long eventId, Long userId);
 }
