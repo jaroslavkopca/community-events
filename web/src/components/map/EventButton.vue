@@ -1,27 +1,24 @@
 <template>
-  <button class="fab-button" @click="handleClick">
+  <button
+      v-if="!auth.isParticipant"
+      class="fab-button"
+      @click="handleClick">
     🎉
   </button>
 </template>
 
 <script setup>
-import {useModalManager} from '@/components/modals/useModalManager.js'
-import MapService from '@/services/MapService.js'
 import {useAuthStore} from '@/auth/auth.js'
+import {useRouter} from 'vue-router'
 
-const { openModal } = useModalManager()
 const auth = useAuthStore()
+const router = useRouter()
 
 function handleClick() {
-  const isOrganizer = auth.roles.includes('ORGANIZER')
-
-  if (isOrganizer) {
-    openModal('organizer-event')
+  if (auth.isOrganizer) {
+    router.push({ name: 'map-event-organizer' })
   } else {
-    openModal('create-event', null, {
-      lat: MapService.userLat.value,
-      lng: MapService.userLng.value
-    })
+    router.push({ name: 'map-event-create' })
   }
 }
 </script>

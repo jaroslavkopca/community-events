@@ -1,10 +1,10 @@
 <template>
-  <BaseModal :key="event?.id" title="Manage Event" @close="$emit('close')">
+  <BaseModal title="Manage Event">
   <LoadingSpinner v-if="loading" />
     <div v-else-if="event">
       <TextInput label="Title" v-model="editableEvent.title" :readonly="!editMode" />
       <TextArea label="Description" v-model="editableEvent.description" :readonly="!editMode" />
-      <ParticipantList :participants="event.participants" />
+      <ParticipantList :participantIds="event.participantIds" />
     </div>
 
     <div v-else>
@@ -33,8 +33,9 @@ import ParticipantList from '@/components/ui/ParticipantList.vue'
 import PrimaryButton from '@/components/buttons/PrimaryButton.vue'
 import SecondaryButton from '@/components/buttons/SecondaryButton.vue'
 import DangerButton from '@/components/buttons/DangerButton.vue'
-import LoadingSpinner from '@/components/shared/LoadingSpinner.vue'
+import LoadingSpinner from '@/components/ui/LoadingSpinner.vue'
 import {deleteEvent, getOrganizerEvent, updateEvent} from '@/services/EventService.js'
+import router from "@/router/index.js";
 
 const props = defineProps({
   event: Object,
@@ -99,35 +100,15 @@ async function cancelEventHandler() {
 
   try {
     await deleteEvent(event.value.id)
-    props.onUpdated?.()
-    props.onClose()
   } catch (error) {
     const res = error?.response?.data
     const fallback = 'Failed to delete event'
     cancelError.value = res?.messages?.at(-1)?.message || fallback
   } finally {
     loading.value = false
+    router.replace({ name: 'map' })
   }
 }
-
-// async function cancelEventHandler() {
-//   if (loading.value) return
-//   loading.value = true
-//   cancelError.value = ''
-//
-//   try {
-//     await deleteEvent(event.value.id)
-//     props.onUpdated?.()
-//     props.onClose()
-//   } catch (error) {
-//     const res = error?.response?.data
-//     const fallback = 'Failed to delete event'
-//     cancelError.value = res?.messages?.at(-1)?.message || fallback
-//   } finally {
-//     loading.value = false
-//   }
-// }
-
 
 </script>
 

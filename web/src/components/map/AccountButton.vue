@@ -1,24 +1,21 @@
 <template>
-  <button class="account-button" @click="$emit('click')">
-    <img
-        :src="internalAvatarUrl"
-        alt="Avatar"
-        class="avatar"
-        @error="onImageError"
-    />
-    <div v-if="auth.status === 'PUBLIC'" class="status-indicator" />
+    <button class="account-button" @click="router.push({ name: 'map-account-modal' })">
+      <UserAvatar :avatar-url="auth.avatarUrl" size="64" />
   </button>
 </template>
 
 
 <script setup>
+import {useRouter} from 'vue-router'
 import {ref} from 'vue'
 import defaultAvatar from '@/assets/default-avatar.png'
-import {useAuthStore} from "@/auth/auth.js";
+import {useAuthStore} from '@/auth/auth.js'
+import UserAvatar from "@/components/ui/UserAvatar.vue";
 
+const auth = useAuthStore()
 const DEFAULT_AVATAR = defaultAvatar
-const auth = useAuthStore();
-const internalAvatarUrl = ref(auth.avatar || DEFAULT_AVATAR)
+const internalAvatarUrl = ref(auth.avatarUrl || DEFAULT_AVATAR)
+const router = useRouter()
 
 function onImageError() {
   internalAvatarUrl.value = DEFAULT_AVATAR
@@ -51,14 +48,4 @@ function onImageError() {
   object-fit: cover;
 }
 
-.status-indicator {
-  position: absolute;
-  bottom: 2px;
-  right: 2px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: #4caf50; /* green dot */
-  border: 2px solid white;
-}
 </style>

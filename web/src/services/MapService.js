@@ -1,10 +1,11 @@
-import {reactive, ref, watch} from 'vue'
+import {ref, watch} from 'vue'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import {getNearbyEvents, getNearbyUsers} from '@/services/API/MapApi.js'
 import {getEventIcon, getUserAvatarIcon} from '@/components/map/mapIcons.js'
 import MapUpdateService from '@/services/update/MapUpdateService.js'
 import {debounce} from 'lodash-es'
+import router from "@/router/index.js";
 
 const DEFAULT_LOCATION = { lat: 50.087, lng: 14.421 }
 
@@ -17,11 +18,6 @@ class MapService {
         events: new Map(),
         users: new Map()
     }
-
-    mapState = reactive({
-        selectedUser: null,
-        selectedEvent: null
-    })
 
     userStore = null
     eventStore = null
@@ -134,14 +130,7 @@ class MapService {
             } else {
                 const marker = L.marker(pos, { icon }).addTo(map)
                 marker.on('click', () => {
-                    if (this.mapState.selectedEvent?.id === event.id) {
-                        this.mapState.selectedEvent = null
-                        setTimeout(() => {
-                            this.mapState.selectedEvent = event
-                        }, 0)
-                    } else {
-                        this.mapState.selectedEvent = event
-                    }
+                    router.push({ name: 'map-event-info', params: { eventId: event.id } })
                 })
                 markers.set(event.id, marker)
             }
@@ -166,7 +155,7 @@ class MapService {
             if (!user.id || !user.latitude || !user.longitude || !user.visible) return
 
             const pos = [user.latitude, user.longitude]
-            const icon = getUserAvatarIcon(user.avatar || '/default-avatar.png')
+            const icon = getUserAvatarIcon(user.avatarUrl)
 
             if (markers.has(user.id)) {
                 const marker = markers.get(user.id)
@@ -177,14 +166,7 @@ class MapService {
             } else {
                 const marker = L.marker(pos, { icon }).addTo(map)
                 marker.on('click', () => {
-                    if (this.mapState.selectedUser?.id === user.id) {
-                        this.mapState.selectedUser = null
-                        setTimeout(() => {
-                            this.mapState.selectedUser = user
-                        }, 0)
-                    } else {
-                        this.mapState.selectedUser = user
-                    }
+                    router.push({ name: 'map-user-info', params: { userId: user.id } })
                 })
                 markers.set(user.id, marker)
             }
@@ -208,9 +190,6 @@ class MapService {
         }
     }
 
-    getState() {
-        return this.mapState
-    }
 }
 
 export default new MapService()

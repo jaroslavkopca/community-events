@@ -1,35 +1,23 @@
 <script setup>
-import {onMounted, ref} from "vue";
-import TopBar from "@/components/layout/TopBar.vue";
-import BottomNav from "@/components/layout/BottomNav.vue";
-import MapView from "@/views/MapView.vue";
-import TokenUpdateService from "@/services/update/TokenUpdateService.js";
-import ChatView from "@/views/ChatView.vue";
-
-const currentView = ref("map");
-const selectedChatId = ref(null)
-const mapRef = ref(null);
-
-function handleNavigate(view) {
-  currentView.value = view;
-  selectedChatId.value = null;
-}
+import TopBar from '@/components/layout/TopBar.vue'
+import BottomNav from '@/components/layout/BottomNav.vue'
+import TokenUpdateService from '@/services/update/TokenUpdateService.js'
+import RequestUpdateService from '@/services/update/RequestUpdateService.js'
+import {onMounted} from 'vue'
 
 onMounted(async () => {
   await TokenUpdateService.start()
-});
+  await RequestUpdateService.start()
+})
 </script>
 
 <template>
   <div class="home-page">
     <TopBar />
-
     <main class="home-main">
-      <MapView v-if="currentView === 'map'" />
-      <ChatView v-else />
+      <router-view />
     </main>
-    <BottomNav :onNavigate="handleNavigate" :currentView="currentView" />
-
+    <BottomNav />
   </div>
 </template>
 
@@ -42,8 +30,6 @@ onMounted(async () => {
 .home-main {
   flex: 1;
   background: #fefefe;
-  display: flex;
-  flex-direction: column;
   overflow: hidden;
 }
 </style>

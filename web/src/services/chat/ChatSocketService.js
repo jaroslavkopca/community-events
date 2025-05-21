@@ -31,7 +31,7 @@ class ChatSocketService {
         this.stompClient.subscribe('/user/queue/update/chat', update => {
             const payload = JSON.parse(update.body)
             const chatStore = useChatStore()
-            chatStore.updateChat(payload)
+            chatStore.updatePartial(payload.id, payload)
         })
         this.stompClient.subscribe('/user/queue/typing', res => {
             const payload = JSON.parse(res.body)

@@ -5,7 +5,7 @@
         :key="chat.id"
         class="chat-card"
         :class="{ unseen: isUnseen(chat.id), inactive: !chat.active }"
-        @click="$emit('open-chat', chat)"
+        @click="router.push({ name: 'chat-room', params: { chatId: chat.id } })"
     >
       <div class="avatar">
         {{ chat.title?.charAt(0)?.toUpperCase() || '?' }}
@@ -23,28 +23,17 @@
         </div>
       </div>
     </div>
-
-    <div class="fab-form" v-if="showForm">
-      <form @submit.prevent="createChat">
-        <input v-model="newUserId" type="number" placeholder="User ID" required />
-        <button type="submit">Start Chat</button>
-      </form>
-    </div>
-
-    <button class="fab" @click="showForm = !showForm">➕</button>
   </div>
 </template>
 
 <script setup>
-import {ref} from 'vue'
 import {useChatStore} from '@/store/chatStore.js'
 import {useAuthStore} from '@/auth/auth.js'
 import ChatService from '@/services/chat/ChatService.js'
+import router from "@/router/index.js";
 
 const chatStore = useChatStore()
 const auth = useAuthStore()
-const showForm = ref(false)
-const newUserId = ref('')
 
 function handleScroll(e) {
   const bottom = e.target.scrollHeight - e.target.scrollTop <= e.target.clientHeight + 40
@@ -71,14 +60,6 @@ function formatTime(dateStr) {
   return date.toLocaleDateString([], { day: '2-digit', month: '2-digit' })
 }
 
-async function createChat() {
-  const currentUserId = auth?.userId
-  const chat = await ChatService.createChat(currentUserId, newUserId.value)
-  if (chat) {
-    newUserId.value = ''
-    showForm.value = false
-  }
-}
 </script>
 
 

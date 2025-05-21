@@ -1,6 +1,6 @@
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { useAuthStore } from '@/auth/auth.js'
+import {ref} from 'vue'
+import {useRouter} from 'vue-router'
+import {useAuthStore} from '@/auth/auth.js'
 
 export default function useLoginForm() {
     const username = ref('')
@@ -13,7 +13,7 @@ export default function useLoginForm() {
         error.value = ''
         try {
             await auth.login(username.value, password.value)
-            router.push('/')
+            router.push({'name': 'map'})
         } catch (err) {
             const res = err?.response?.data
             const fallback = 'Login failed. Please try again.'

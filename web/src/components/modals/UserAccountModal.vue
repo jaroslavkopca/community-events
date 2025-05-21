@@ -7,6 +7,7 @@
         <p class="username">{{ auth.username || 'Unknown User' }}</p>
 
         <Checkbox
+            v-if="!isOrganizer && !isParticipant"
             v-model="isPublic"
             label="Visible on map (Public)"
             @update:modelValue="handleStatusToggle"
@@ -42,6 +43,8 @@ const router = useRouter()
 const error = ref('')
 
 const isPublic = ref(auth.status === 'PUBLIC')
+const isOrganizer = ref(auth.isOrganizer)
+const isParticipant = ref(auth.isParticipant)
 const isLoggingOut = ref(false)
 
 watch(

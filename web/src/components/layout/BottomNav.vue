@@ -2,8 +2,8 @@
   <nav class="bottom-nav">
     <button
         class="nav-button"
-        :class="{ active: currentView === 'map' }"
-        @click="goTo('map')"
+        :class="{ active: isMap }"
+        @click="goTo('/map')"
     >
       <span class="icon">🗺️</span>
       <span class="label">Map</span>
@@ -11,8 +11,8 @@
 
     <button
         class="nav-button"
-        :class="{ active: currentView === 'messages' }"
-        @click="goTo('messages')"
+        :class="{ active: isChat }"
+        @click="goTo('/chat')"
     >
       <span class="icon">💬</span>
       <span class="label">Chat</span>
@@ -21,15 +21,22 @@
 </template>
 
 <script setup>
-const props = defineProps({
-  currentView: String,
-  onNavigate: Function
-})
+import {useRoute, useRouter} from 'vue-router'
+import {computed} from 'vue'
 
-function goTo(view) {
-  props.onNavigate?.(view)
+const route = useRoute()
+const router = useRouter()
+
+const isMap = computed(() => route.name === 'map')
+const isChat = computed(() =>
+    route.name === 'chat-home' || route.name === 'chat-room'
+)
+
+function goTo(path) {
+  if (route.path !== path) {
+    router.push(path)
+  }
 }
-
 </script>
 
 <style scoped>
@@ -41,11 +48,11 @@ function goTo(view) {
   height: 72px;
   background: #fffef8;
   border-top: 1px solid var(--border-color);
-  --border-radius: 0;
   padding: 0;
   box-shadow: 0 -1px 6px rgba(0, 0, 0, 0.05);
   z-index: 100;
 }
+
 .nav-button {
   flex: 1;
   height: 100%;
@@ -61,7 +68,8 @@ function goTo(view) {
   cursor: pointer;
   transition: background 0.2s, color 0.2s;
 }
-.nav-button:hover {
+
+.nav-button.active {
   background-color: var(--hover-color);
   color: var(--text-heading);
 }

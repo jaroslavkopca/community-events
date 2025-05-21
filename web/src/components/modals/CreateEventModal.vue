@@ -42,6 +42,7 @@ import TextArea from '@/components/inputs/TextArea.vue'
 import SelectInput from '@/components/inputs/SelectInput.vue'
 import {createEvent} from '@/services/EventService.js'
 import MapService from "@/services/MapService.js";
+import router from "@/router/index.js";
 
 const emit = defineEmits(['close'])
 
@@ -104,6 +105,7 @@ const submit = async () => {
     }
   } finally {
     isSubmitting.value = false
+    router.replace({ name: 'map' })
   }
 }
 

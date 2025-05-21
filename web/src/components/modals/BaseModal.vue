@@ -1,11 +1,11 @@
 <template>
-  <div class="overlay" @click.self="$emit('close')">
-    <div class="modal" :style="{ width }">
+  <div class="overlay" @click.self="router.push({ name: 'map' })">
+    <div class="modal">
       <header class="modal-header" v-if="title || $slots.header">
         <slot name="header">
           <h2 class="modal-title">{{ title }}</h2>
         </slot>
-        <button class="close-btn" v-if="showClose" @click="$emit('close')">✖</button>
+        <button class="close-btn" v-if="showClose" @click="router.push({ name: 'map' })">✖</button>
       </header>
 
       <section class="modal-body">
@@ -20,6 +20,8 @@
 </template>
 
 <script setup>
+import router from "@/router/index.js";
+
 const props = defineProps({
   title: String,
   showClose: { type: Boolean, default: true },
@@ -42,8 +44,10 @@ const props = defineProps({
   border-radius: 12px;
   padding: 1.5rem;
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
-  max-width: 90%;
+  width: 70%;
+  height: 70%;
 }
+
 .modal-header {
   display: flex;
   justify-content: space-between;

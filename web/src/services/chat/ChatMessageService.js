@@ -6,10 +6,6 @@ class ChatMessageService {
     pageMap = {} // chatId -> page
     hasMoreMap = {} // chatId -> boolean
 
-    get chatStore() {
-        return useChatStore()
-    }
-
     reset(chatId) {
         this.pageMap[chatId] = 0
         this.hasMoreMap[chatId] = true
@@ -18,6 +14,7 @@ class ChatMessageService {
     async loadMessages(chatId, { prepend = false } = {}) {
         if (this.loading || !this.hasMoreMap[chatId]) return
         this.loading = true
+        const chatStore = useChatStore()
 
         const page = this.pageMap[chatId] || 0
 
@@ -30,9 +27,9 @@ class ChatMessageService {
                 const messages = res.data.payload.content.reverse()
 
                 if (page === 0 || !prepend) {
-                    this.chatStore.setMessages(chatId, messages)
+                    chatStore.setMessages(chatId, messages)
                 } else {
-                    this.chatStore.prependMessages(chatId, messages)
+                    chatStore.prependMessages(chatId, messages)
                 }
 
                 this.hasMoreMap[chatId] = !res.data.payload.last

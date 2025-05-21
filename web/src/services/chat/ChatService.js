@@ -7,10 +7,6 @@ class ChatService {
     hasMore = true
     loading = false
 
-    get chatStore() {
-        return useChatStore()
-    }
-
     reset() {
         this.page = 0
         this.hasMore = true
@@ -26,6 +22,7 @@ class ChatService {
     async loadChats() {
         if (this.loading || !this.hasMore) return
         this.loading = true
+        const chatStore = useChatStore()
 
         try {
             const res = await api.get('/api/chat', {
@@ -34,12 +31,12 @@ class ChatService {
 
             if (res.data.success) {
                 const chats = res.data.payload.content
-
+                
                 if (this.page === 0) {
-                    this.chatStore.setChats(chats)
+                    await chatStore.setChats(chats)
                 } else {
                     const combined = [...this.chatStore.chats, ...chats]
-                    this.chatStore.setChats(combined)
+                    await chatStore.setChats(combined)
                 }
 
                 this.hasMore = !res.data.payload.last
@@ -53,8 +50,8 @@ class ChatService {
     }
 
     async loadUnreadCounts() {
-        const store = this.chatStore
-        const promises = store.chats.map(async chat => {
+        const store = useChatStore()
+        const promises = Object.values(store.chats).map(async chat => {
             try {
                 const res = await api.get('/api/chat/messages/unread', {
                     params: { chatId: chat.id }
@@ -70,25 +67,19 @@ class ChatService {
         await Promise.all(promises)
     }
 
-    async createChat(currentUserId, otherUserId) {
-        if (!currentUserId || !otherUserId) return null
-
+    async findChatWithUser(userId) {
         try {
-            const res = await api.post('/api/chat', {
-                participantIds: [currentUserId, Number(otherUserId)],
-            })
-
+            const res = await api.get(`/api/chat/user/${userId}`);
             if (res.data.success) {
-                const chat = res.data.payload
-                this.chatStore.addChat(chat)
-                return chat
+                return res.data.payload;
             }
+            return null;
         } catch (e) {
-            console.error('Failed to create chat:', e)
+            console.error('Failed to find chat with user:', e);
+            return null;
         }
-
-        return null
     }
+
 }
 
 export default new ChatService()

@@ -5,14 +5,8 @@ import {jwtDecode} from 'jwt-decode'
 class TokenUpdateService {
     async start() {
         const auth = useAuthStore()
-        const token = auth.token
-        if (!token) return
-
-        const userId = this.getUserId(token)
-        if (!userId) return
-
         try {
-            await SseService.subscribe('sse/user', `user/token/${userId}`, (payload) => {
+            await SseService.subscribe('sse/user', `user/token/${auth.userId}`, (payload) => {
                 const newToken = payload.token
                 if (!newToken) return
 

@@ -1,5 +1,6 @@
 import axios from 'axios'
 import {useAuthStore} from '@/auth/auth.js'
+import router from "@/router/index.js";
 
 const api = axios.create({
     baseURL: 'http://localhost:8085',
@@ -38,7 +39,8 @@ api.interceptors.response.use(
                 return api(originalRequest)
             } catch (err) {
                 authStore.logout()
-                window.location.href = '/login'
+                router.push({ name: 'login' })
+                return Promise.reject(err)
             }
         }
 
