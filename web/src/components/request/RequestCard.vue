@@ -20,7 +20,7 @@
       </div>
 
       <div class="actions">
-        <button @click="router.push({ name: 'chatRoom', params: { chatId: chatId } })">Chat</button>
+        <button @click="router.push({ name: 'chat-room', params: { chatId: chatId } })">Chat</button>
         <button @click="router.push({ name: 'map-event-info', params: { eventId: request.eventId } })">Map</button>
 
         <button
@@ -42,10 +42,13 @@
 
 
 <script setup>
-import {computed} from "vue";
+import {computed, onMounted, ref} from "vue";
 import router from "@/router/index.js";
 import {acceptRequest, cancelRequest, declineRequest} from "@/services/RequestService.js";
 import {useRequestStore} from "@/store/requestStore.js";
+import chatService from "@/services/chat/ChatService.js";
+import {useUserStore} from "@/store/userStore.js";
+import {useEventStore} from "@/store/eventStore.js";
 
 const props = defineProps({
   requestId: Number,
@@ -53,16 +56,51 @@ const props = defineProps({
 })
 
 const requestStore = useRequestStore()
+const userStore = useUserStore()
+const eventStore = useEventStore()
+
 const request = computed(() => requestStore.requests[props.requestId])
+const chatId = ref(null)
+const loading = ref(false)
+const error = ref(null)
 
-// const chatUserId = computed(() =>
-//     props.type === 'received' ? props.request.requesterId : props.request.recipientId
-// )
+const otherUserId = computed(() => {
+  if (!request.value) return null
+  return props.type === 'received' ? request.value.requesterId : request.value.recipientId
+})
 
-const icon = '🏀'
+const event = computed(() => eventStore.events[request.value?.eventId])
+const icon = computed(() => event.value?.emoji || '🎉') // fallback emoji
+
+onMounted(async () => {
+  if (!request.value) return
+
+  loading.value = true
+  try {
+    // Load user if needed
+    const userId = otherUserId.value
+    if (userId && !userStore.users[userId]) {
+      await userStore.fetchUser(userId)
+    }
+
+    // Load event if needed
+    const eid = request.value.eventId
+    if (eid && !eventStore.events[eid]) {
+      await eventStore.fetchEvent(eid)
+    }
+
+    // Fetch chat
+    chatId.value = await chatService.findChatWithUser(userId)
+  } catch (e) {
+    console.error(e)
+    error.value = 'Failed to load data'
+  } finally {
+    loading.value = false
+  }
+})
 
 const statusClass = computed(() => {
-  switch (request.status) {
+  switch (request.value?.status) {
     case 'PENDING': return 'status-pending'
     case 'ACCEPTED': return 'status-accepted'
     case 'DENIED': return 'status-denied'
@@ -70,6 +108,7 @@ const statusClass = computed(() => {
   }
 })
 </script>
+
 
 <style scoped>
 .request-card {

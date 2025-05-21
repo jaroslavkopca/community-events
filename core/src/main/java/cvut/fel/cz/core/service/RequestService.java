@@ -51,6 +51,8 @@ public interface RequestService {
     RequestDTO cancelRequest(Long requestId);
     RequestDTO acceptRequest(Long requestId);
     RequestDTO declineRequest(Long requestId);
+    RequestDTO expireRequest(Long requestId);
+
 
     void deleteRequest(Long requestId);
 }

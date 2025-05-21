@@ -60,7 +60,6 @@ class ChatService {
                     store.setUnreadCount(chat.id, res.data.payload)
                 }
             } catch (e) {
-                console.error(`Failed to fetch unread count for chat ${chat.id}`, e)
             }
         })
 

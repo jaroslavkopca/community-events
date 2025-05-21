@@ -78,7 +78,8 @@ public class ChatService {
         Chat chat = chatRepository.findByParticipantIds(List.of(currentUserId, targetUserId));
 
         if (chat == null) {
-            throw new NoSuchElementException("Chat not found between users " + currentUserId + " and " + targetUserId);
+            log.info("Chat not found for user {} and target user {}", currentUserId, targetUserId);
+            return null;
         }
 
         validateUserInChat(chat, currentUserId);
