@@ -67,6 +67,8 @@ public class DataInitializer {
         List<Event> events = new ArrayList<>();
         for (int i = 0; i < 10; i++) {
             if (i == 1) continue;
+            if (i == 2) continue;
+
             User organizer = users.get(i);
 
             Event event = new Event();

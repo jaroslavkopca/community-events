@@ -42,20 +42,16 @@ public class UserController {
 
     @PutMapping
     public ServiceResponse<Void> updateUser(@Valid @RequestBody UserDTO userDTO) {
-        return requestHandler.handleVoid(() -> {
-                    userService.updateUser(userDTO);
-                })
+        return requestHandler.handleVoid(() -> userService.updateUser(userDTO))
                 .error("user.update.failure")
-                .success("user.update.success", r -> null);
+                .success("user.update.success", Function.identity());
     }
 
     @DeleteMapping("/{id}")
     public ServiceResponse<Void> deleteUser(@PathVariable Long id) {
-        return requestHandler.handleVoid(() -> {
-                    userService.deleteUser(id);
-                })
+        return requestHandler.handleVoid(() -> userService.deleteUser(id))
                 .error("user.delete.failure")
-                .success("user.delete.success", r -> null);
+                .success("user.delete.success", Function.identity());
     }
 
     @GetMapping("/roles")
@@ -68,15 +64,10 @@ public class UserController {
     }
 
     @PatchMapping("/status")
-    public ServiceResponse<?> updateStatus(
-            @RequestBody UserStatusUpdateRequestDTO request
-    ) {
-        return requestHandler.handle(() -> {
-            userService.updateUserStatus(SecurityUtils.getUserId(), request);
-            return null;
-        })
+    public ServiceResponse<?> updateStatus(@RequestBody UserStatusUpdateRequestDTO request) {
+        return requestHandler.handleVoid(() -> userService.updateUserStatus(SecurityUtils.getUserId(), request))
         .error("user.status.failure")
-        .success("user.status.updated", r-> null);
+        .success("user.status.updated", Function.identity());
     }
 
     @PreAuthorize("hasAuthority('SCOPE_internal')")
@@ -84,16 +75,13 @@ public class UserController {
     public ServiceResponse<?> updateStatusInternal(
             @PathVariable Long id,
             @RequestBody UserStatusUpdateRequestDTO request) {
-        return requestHandler.handle(() -> {
-                    userService.updateUserStatus(id, request);
-                    return null;
-                })
+        return requestHandler.handleVoid(() -> userService.updateUserStatus(id, request))
                 .error("user.status.failure")
-                .success("user.status.updated", r-> null);
+                .success("user.status.updated", Function.identity());
     }
 
     @GetMapping("/{userId}")
-    public ServiceResponse<?> getUserInternal(
+    public ServiceResponse<?> getUser(
             @PathVariable Long userId) {
         return requestHandler.handle(() -> userService.getUserById(userId))
                 .error("user.chatStatus.failure")

@@ -5,6 +5,7 @@ import cz.cvut.fel.infrastructure.dto.model.UserDTO;
 import cz.cvut.fel.infrastructure.dto.request.LoginRequestDTO;
 import cz.cvut.fel.infrastructure.dto.request.RegisterUserRequestDTO;
 import cz.cvut.fel.infrastructure.dto.response.AuthenticatedUserDTO;
+import cz.cvut.fel.infrastructure.dto.utils.SecurityUtils;
 import cz.cvut.fel.infrastructure.request.response.RequestHandler;
 import cz.cvut.fel.infrastructure.request.response.ServiceResponse;
 import jakarta.annotation.Resource;
@@ -26,6 +27,8 @@ public class AuthController {
     private UserService userService;
     @Resource
     private RequestHandler requestHandler;
+    
+    
 
     @PreAuthorize("hasAuthority('SCOPE_internal')")
     @PostMapping("/authenticateUser")
@@ -36,6 +39,7 @@ public class AuthController {
                 .success("auth.login.success", Function.identity());
     }
 
+    @PreAuthorize("hasAuthority('SCOPE_internal')")
     @PostMapping("/register")
     public ServiceResponse<UserDTO> registerUser(@Valid @RequestBody RegisterUserRequestDTO request) {
         return requestHandler
@@ -50,6 +54,13 @@ public class AuthController {
                 .handle(() -> userService.getAuthenticatedUser(userId))
                 .error("auth.user.fetch.failure")
                 .success("auth.user.fetch.success", Function.identity());
+    }
+
+    @PreAuthorize("isAuthenticated()")
+    @GetMapping("/me")
+    public ServiceResponse<AuthenticatedUserDTO> getCurrentUser() {
+        return requestHandler.handle(() -> userService.getAuthenticatedUser(SecurityUtils.getUserId()))
+                .error("auth.user.fetch.failure").success("auth.user.fetch.success", Function.identity());
     }
 
 }

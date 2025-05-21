@@ -37,7 +37,6 @@ public class EventController {
                 .success("event.create.success", Function.identity());
     }
 
-
     @GetMapping("/{id}")
     public ServiceResponse<EventDTO> getEventById(@PathVariable Long id) {
         return requestHandler.handle(() -> eventService.getEventById(id))
@@ -54,33 +53,33 @@ public class EventController {
 
     @PatchMapping
     public ServiceResponse<Void> updateEvent(@RequestBody EventDTO dto) {
-        return requestHandler.handle(() -> {
-                    eventService.updateEvent(dto);
-                    return null;
-                })
+        return requestHandler.handleVoid(() -> eventService.updateEvent(dto))
                 .error("event.update.failure")
-                .success("event.update.success", r -> null);
+                .success("event.update.success", Function.identity());
     }
 
     @PreAuthorize("hasRole('ORGANIZER')")
     @DeleteMapping("/{id}")
     public ServiceResponse<Void> deleteEvent(@PathVariable Long id) {
-        return requestHandler.handle(() -> {
-                    eventService.deleteEvent(id);
-                    return null;
-                })
+        return requestHandler.handleVoid(() -> eventService.deleteEvent(id))
                 .error("event.delete.failure")
-                .success("event.delete.success", r -> null);
+                .success("event.delete.success", Function.identity());
     }
 
-//    @PreAuthorize("hasRole('ORGANIZER')")
+    @PreAuthorize("hasRole('ORGANIZER')")
     @GetMapping("/organizer")
     public ServiceResponse<EventDTO> getOrganizedEvent() {
-        return requestHandler.handle(() -> {
-                    return eventService.getOrganizedEvent(SecurityUtils.getUserId());
-                })
+        return requestHandler.handle(() -> eventService.getOrganizedEvent(SecurityUtils.getUserId()))
                 .error("event.getOrganized.failure")
                 .success("event.getOrganized.success", Function.identity());
+    }
+
+    @PreAuthorize("hasAuthority('SCOPE_internal')")
+    @PatchMapping("/{eventId}/participants/{userId}")
+    public ServiceResponse<Void> addParticipant(@PathVariable Long eventId, @PathVariable Long userId) {
+        return requestHandler.handleVoid(() -> eventService.addParticipant(eventId, userId))
+                .error("event.addParticipant.failure")
+                .success("event.addParticipant.success", Function.identity());
     }
 
 }

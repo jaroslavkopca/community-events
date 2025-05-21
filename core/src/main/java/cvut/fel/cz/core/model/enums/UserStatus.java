@@ -4,5 +4,6 @@ public enum UserStatus {
     OFFLINE,
     ONLINE,
     PUBLIC,
+    PARTICIPATING,
     ORGANIZING
 }
