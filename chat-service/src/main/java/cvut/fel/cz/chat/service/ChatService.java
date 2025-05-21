@@ -5,6 +5,8 @@ import cvut.fel.cz.chat.model.dto.SeenUpdate;
 import cvut.fel.cz.chat.model.dto.TypingUpdate;
 import cvut.fel.cz.chat.repository.ChatRepository;
 import cvut.fel.cz.chat.repository.MessageRepository;
+import cz.cvut.fel.infrastructure.dto.model.RequestDTO;
+import cz.cvut.fel.infrastructure.dto.request.ChatRequestDTO;
 import cz.cvut.fel.infrastructure.dto.utils.SecurityUtils;
 import jakarta.annotation.Resource;
 import java.time.LocalDateTime;
@@ -24,23 +26,75 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class ChatService {
 
-    @Resource private ChatRepository chatRepository;
-    @Resource private MessageRepository messageRepository;
+    @Resource
+    private ChatRepository chatRepository;
+    @Resource
+    private MessageRepository messageRepository;
 
     /**
-     * Create a new chat between specified participants.
+     * Create or reactivate a chat between specified participants and associate it with an event.
      *
-     * @param participantIds list of user IDs
-     * @return the newly created chat
+     * @param request ChatRequestDTO containing participant IDs and event ID
+     * @return the newly created or updated chat
      */
     @Transactional
-    public Chat createChat(List<Long> participantIds) {
-        Chat chat = new Chat();
-        chat.setParticipantIds(participantIds);
-        chat.setActive(true);
-        chat.setLastReadTimestamps(participantIds.stream()
-                .collect(Collectors.toMap(id -> id, id -> LocalDateTime.now())));
+    public Chat createChat(ChatRequestDTO request) {
+        List<Long> participantIds = request.getUserIds();
+        String eventId = String.valueOf(request.getEventId());
+
+        Chat chat = chatRepository.findByParticipantIds(participantIds);
+
+        if (chat != null) {
+            chat.setEventId(eventId);
+            chat.setActive(true);
+        } else {
+            chat = new Chat();
+            chat.setParticipantIds(participantIds);
+            chat.setEventId(eventId);
+            chat.setActive(true);
+            chat.setLastMessage(null);
+            chat.setLastReadTimestamps(
+                    participantIds.stream()
+                            .collect(Collectors.toMap(id -> id, id -> LocalDateTime.now()))
+            );
+        }
         chat.setLastUpdated(LocalDateTime.now());
+        return chatRepository.save(chat);
+    }
+
+    public Chat getChatById(String id) {
+        Chat chat = chatRepository.findById(id)
+                .orElseThrow();
+        if (chat.getParticipantIds().contains(SecurityUtils.getUserId())) {
+            return chat;
+        } else {
+            throw new SecurityException("Unauthorized access to chat " + id + " by user " + SecurityUtils.getUserId());
+        }
+    }
+
+    public String getChatByUser(String id) {
+        Long currentUserId = SecurityUtils.getUserId();
+        Long targetUserId = Long.parseLong(id);
+        Chat chat = chatRepository.findByParticipantIds(List.of(currentUserId, targetUserId));
+
+        if (chat == null) {
+            throw new NoSuchElementException("Chat not found between users " + currentUserId + " and " + targetUserId);
+        }
+
+        validateUserInChat(chat, currentUserId);
+        return chat.getId();
+    }
+
+    public Chat deactivateChat(String id) {
+        Chat chat = chatRepository.findById(id)
+                .orElseThrow();
+        chat.setActive(false);
+        return chatRepository.save(chat);
+    }
+
+    public Chat deactivateChatForRequest(RequestDTO request) {
+        Chat chat = chatRepository.findByParticipantIds(List.of(request.getRecipientId(), request.getRequesterId()));
+        chat.setActive(false);
         return chatRepository.save(chat);
     }
 
