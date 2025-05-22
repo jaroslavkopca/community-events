@@ -25,7 +25,7 @@ public class RestClientFactory implements RestClient {
     @Resource
     private RestTemplate restTemplate;
 
-    private final String gatewayUrl = "http://localhost:8085"; // move to config later
+    private final String gatewayUrl = "http://localhost:8085";
 
     @Override
     public <T> ServiceResponse<T> get(String url, Class<T> responseClass) {

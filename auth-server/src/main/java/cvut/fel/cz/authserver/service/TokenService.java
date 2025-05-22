@@ -57,9 +57,7 @@ public class TokenService {
     public void setRefreshTokenCookie(HttpServletResponse response, String refreshToken) {
         ResponseCookie cookie = ResponseCookie.from(REFRESH_TOKEN, refreshToken)
                 .httpOnly(true)
-                .path("/")
-                .maxAge(7 * 24 * 60 * 60)
-                .sameSite("Lax")
+                .path("/").maxAge((long) 7 * 24 * 60 * 60).sameSite("Lax")
                 .build();
         response.setHeader("Set-Cookie", cookie.toString());
     }

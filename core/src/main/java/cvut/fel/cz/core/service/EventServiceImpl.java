@@ -106,6 +106,20 @@ public class EventServiceImpl implements EventService {
     }
 
     @Override
+    public EventDTO getOrganizedEvent(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ServiceHttpException("User not found", HttpStatus.NOT_FOUND));
+
+        permissionChecker.requireRole(UserRole.ORGANIZER);
+
+        if (user.getOrganizedEvent() == null) {
+            throw new ServiceHttpException("No event is being organized by this user", HttpStatus.NOT_FOUND);
+        }
+
+        return eventMapper.toDTO(user.getOrganizedEvent());
+    }
+
+    @Override
     @Transactional
     public void deleteEvent(Long eventId) {
         User organizer = userRepository.findByIdForUpdate(getCurrentUser().getId())
@@ -133,20 +147,6 @@ public class EventServiceImpl implements EventService {
                         .id(eventId)
                         .status(EventStatus.DELETED.name())
                         .build()));
-    }
-
-    @Override
-    public EventDTO getOrganizedEvent(Long userId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new ServiceHttpException("User not found", HttpStatus.NOT_FOUND));
-
-        permissionChecker.requireRole(UserRole.ORGANIZER);
-
-        if (user.getOrganizedEvent() == null) {
-            throw new ServiceHttpException("No event is being organized by this user", HttpStatus.NOT_FOUND);
-        }
-
-        return eventMapper.toDTO(user.getOrganizedEvent());
     }
 
     @Override
