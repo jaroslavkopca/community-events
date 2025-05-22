@@ -26,15 +26,19 @@ public class UserRoleServiceImpl implements UserRoleService {
 
     @Override
     public void updateUserRole(User user, UserRole role) {
+        if (role == null) {
+            throw new IllegalArgumentException("Role cannot be null");
+        }
+
         switch (role) {
-            case ORGANIZER:
-                promoteToOrganizer(user);
-                break;
-            case USER:
-                demoteToUser(user);
-                break;
-            default:
-                throw new IllegalArgumentException("Invalid role: " + role);
+        case ORGANIZER:
+            promoteToOrganizer(user);
+            break;
+        case USER:
+            demoteToUser(user);
+            break;
+        default:
+            throw new IllegalArgumentException("Invalid role: " + role);
         }
     }
 

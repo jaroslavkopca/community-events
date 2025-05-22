@@ -15,18 +15,12 @@ import cz.cvut.fel.infrastructure.dto.utils.SecurityUtils;
 import cz.cvut.fel.infrastructure.request.exception.ServiceHttpException;
 import jakarta.annotation.Resource;
 import jakarta.transaction.Transactional;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
 
 @Service
 public class UserServiceImpl implements UserService {
@@ -136,22 +130,5 @@ public class UserServiceImpl implements UserService {
                 .orElseThrow(() -> new ServiceHttpException("User not found", HttpStatus.BAD_REQUEST));
         return user.getRoles();
     }
-
-    public String saveUserAvatarToDisk(Long userId, MultipartFile file) {
-        try {
-            String uploadDir = "uploads/avatars/";
-            Files.createDirectories(Paths.get(uploadDir));
-            String filename = UUID.randomUUID() + "-" + file.getOriginalFilename();
-            Path filePath = Paths.get(uploadDir + filename);
-            file.transferTo(filePath);
-
-            String avatarUrl = "/static/" + filename;
-            userRepository.updateAvatarUrl(userId, avatarUrl);
-            return avatarUrl;
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to store avatar", e);
-        }
-    }
-
 
 }

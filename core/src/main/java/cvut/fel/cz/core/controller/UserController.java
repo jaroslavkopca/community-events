@@ -15,13 +15,11 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/users")
@@ -84,14 +82,6 @@ public class UserController {
     public ServiceResponse<?> getUser(
             @PathVariable Long userId) {
         return requestHandler.handle(() -> userService.getUserById(userId))
-                .error("user.chatStatus.failure")
-                .success("user.chatStatus.updated", Function.identity());
-    }
-
-    @PostMapping("/{userId}/avatar")
-    public ServiceResponse<?> uploadAvatar(@PathVariable Long userId,
-            @RequestParam("file") MultipartFile file) {
-        return requestHandler.handle(() -> userService.saveUserAvatarToDisk(userId, file))
                 .error("user.chatStatus.failure")
                 .success("user.chatStatus.updated", Function.identity());
     }
