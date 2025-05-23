@@ -55,7 +55,7 @@ public class RequestController {
 
     @PreAuthorize("hasRole('ORGANIZER')")
     @GetMapping("/event/{eventId}")
-   public ServiceResponse<List<RequestDTO>> getEventRequests(@PathVariable Long eventId) {
+    public ServiceResponse<List<RequestDTO>> getEventRequests(@PathVariable Long eventId) {
         return requestHandler.handle(() -> requestService.getEventRequests(eventId))
                 .error("request.event.list.failure")
                 .success("request.event.list.success", Function.identity());
@@ -84,8 +84,7 @@ public class RequestController {
 
     @PreAuthorize("hasAuthority('SCOPE_internal')")
     @PatchMapping("/{requestId}/status")
-    public ServiceResponse<RequestDTO> updateRequestStatus(
-            @RequestBody RequestStatusUpdateDTO requestStatusUpdateDTO) {
+    public ServiceResponse<RequestDTO> updateRequestStatus(@RequestBody RequestStatusUpdateDTO requestStatusUpdateDTO) {
         return requestHandler.handle(() -> requestService.updateRequestStatus(requestStatusUpdateDTO.getRequestId(),
                         RequestStatus.valueOf(requestStatusUpdateDTO.getStatus())))
                 .error("request.status.update.failure")
@@ -99,6 +98,5 @@ public class RequestController {
                 .error("request.delete.failure")
                 .success("request.delete.success", Function.identity());
     }
-
 
 }

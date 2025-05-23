@@ -54,9 +54,7 @@ public class UserController {
 
     @GetMapping("/roles")
     public ServiceResponse<List<String>> getRoles(@RequestParam Long userId) {
-        return requestHandler.handle(() -> {
-                    return userService.getUserRoles(userId).stream().map(Enum::toString).toList();
-                })
+        return requestHandler.handle(() -> userService.getUserRoles(userId).stream().map(Enum::toString).toList())
                 .error("user.role.fetch.failure")
                 .success("user.role.fetch.success", Function.identity());
     }

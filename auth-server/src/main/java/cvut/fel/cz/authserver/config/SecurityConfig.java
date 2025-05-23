@@ -148,6 +148,11 @@ public class SecurityConfig {
         return new InMemoryRegisteredClientRepository(clients);
     }
 
+    /**
+     * Generate a new RSA key pair for signing JWT tokens.
+     *
+     * @return a securely generated RSA key pair
+     */
     @Bean
     public KeyPair rsaKeyPair() {
         try {
@@ -183,6 +188,11 @@ public class SecurityConfig {
         return OAuth2AuthorizationServerConfiguration.jwtDecoder(jwkSource);
     }
 
+    /**
+     * Provide default settings for the OAuth2 Authorization Server.
+     *
+     * @return server settings bean
+     */
     @Bean
     public AuthorizationServerSettings authorizationServerSettings() {
         return AuthorizationServerSettings.builder().build();

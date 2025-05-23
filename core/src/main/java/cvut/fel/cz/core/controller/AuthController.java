@@ -27,14 +27,11 @@ public class AuthController {
     private UserService userService;
     @Resource
     private RequestHandler requestHandler;
-    
-    
 
     @PreAuthorize("hasAuthority('SCOPE_internal')")
     @PostMapping("/authenticateUser")
     public ServiceResponse<AuthenticatedUserDTO> authenticateUser(@RequestBody LoginRequestDTO request) {
-        return requestHandler
-                .handle(() -> userService.authenticateUser(request))
+        return requestHandler.handle(() -> userService.authenticateUser(request))
                 .error("auth.login.failure")
                 .success("auth.login.success", Function.identity());
     }
@@ -42,16 +39,14 @@ public class AuthController {
     @PreAuthorize("hasAuthority('SCOPE_internal')")
     @PostMapping("/register")
     public ServiceResponse<UserDTO> registerUser(@Valid @RequestBody RegisterUserRequestDTO request) {
-        return requestHandler
-                .handle(() -> userService.registerUser(request))
+        return requestHandler.handle(() -> userService.registerUser(request))
                 .error("auth.register.failure")
                 .success("auth.register.success", Function.identity());
     }
 
     @GetMapping("/user/{userId}")
     public ServiceResponse<AuthenticatedUserDTO> getAuthenticatedUser(@PathVariable Long userId) {
-        return requestHandler
-                .handle(() -> userService.getAuthenticatedUser(userId))
+        return requestHandler.handle(() -> userService.getAuthenticatedUser(userId))
                 .error("auth.user.fetch.failure")
                 .success("auth.user.fetch.success", Function.identity());
     }
@@ -60,7 +55,8 @@ public class AuthController {
     @GetMapping("/me")
     public ServiceResponse<AuthenticatedUserDTO> getCurrentUser() {
         return requestHandler.handle(() -> userService.getAuthenticatedUser(SecurityUtils.getUserId()))
-                .error("auth.user.fetch.failure").success("auth.user.fetch.success", Function.identity());
+                .error("auth.user.fetch.failure")
+                .success("auth.user.fetch.success", Function.identity());
     }
 
 }

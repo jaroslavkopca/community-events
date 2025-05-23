@@ -7,6 +7,12 @@ import jakarta.annotation.Resource;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
+/**
+ * Provide location-based filtering for visible users and events.
+ *
+ * <p>This service uses the Haversine formula to compute distances and filter
+ * users or events within a specified radius from a given point.</p>
+ */
 @Service
 public class MapService {
 
