@@ -87,4 +87,5 @@ public class CoreAuthClient {
             throw new UnauthorizedException("Fetching user failed: " + ex.getMessage(), ex);
         }
     }
+
 }

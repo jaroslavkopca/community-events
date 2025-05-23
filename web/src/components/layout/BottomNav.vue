@@ -58,6 +58,7 @@ function goTo(path) {
   height: 100%;
   border: none;
   background: none;
+  border-radius: 0;
   font-size: 15px;
   font-weight: 600;
   background-color: var(--primary-color);

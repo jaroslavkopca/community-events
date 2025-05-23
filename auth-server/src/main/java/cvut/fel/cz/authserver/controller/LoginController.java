@@ -39,8 +39,7 @@ public class LoginController {
 
     @PostMapping("/register")
     public ServiceResponse<UserDTO> register(@Valid @RequestBody RegisterUserRequestDTO request) {
-        return requestHandler
-                .handle(() -> authService.register(request))
+        return requestHandler.handle(() -> authService.register(request))
                 .error("auth.register.failure")
                 .success("auth.register.success", Function.identity());
     }

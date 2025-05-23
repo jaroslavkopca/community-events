@@ -17,6 +17,7 @@ public class MapStore {
 
     private final Map<Long, UserDTO> visibleUsers = new ConcurrentHashMap<>();
     private final Map<Long, EventDTO> visibleEvents = new ConcurrentHashMap<>();
+
     @Resource
     private SecureKafkaTemplate secureKafkaTemplate;
 
@@ -45,7 +46,6 @@ public class MapStore {
             visibleEvents.remove(event.getId());
         }
 
-        // TODO Make it send less data.
         secureKafkaTemplate.send("community-events.map-updates",
                 new UpdateMessage("EVENT", "map/events", Map.of(
                         "event", event,
@@ -55,6 +55,7 @@ public class MapStore {
     public Collection<UserDTO> getVisibleUsers() {
         return visibleUsers.values();
     }
+
     public Collection<EventDTO> getVisibleEvents() {
         return visibleEvents.values();
     }

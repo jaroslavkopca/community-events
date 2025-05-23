@@ -19,11 +19,7 @@ public class JwtCustomizer implements OAuth2TokenCustomizer<JwtEncodingContext> 
 
     @Override
     public void customize(JwtEncodingContext context) {
-        if ("access_token".equals(context.getTokenType().getValue())) {
-
-        }
         context.getClaims().claim("scope", context.getAuthorizedScopes());
     }
 
 }
-

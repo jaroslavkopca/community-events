@@ -9,8 +9,6 @@ import java.util.stream.Collectors;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 
-
-// TODO Needs rework.
 @Component
 public class EventMapper extends GenericMapper<Event, EventDTO> {
 
@@ -52,4 +50,5 @@ public class EventMapper extends GenericMapper<Event, EventDTO> {
                 .map(dto -> toEntity(dto, Event.class))
                 .collect(Collectors.toList());
     }
+
 }

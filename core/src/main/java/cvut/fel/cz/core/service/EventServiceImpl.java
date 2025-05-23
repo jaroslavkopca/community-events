@@ -1,7 +1,6 @@
 package cvut.fel.cz.core.service;
 
 import cvut.fel.cz.core.mapper.EventMapper;
-import cvut.fel.cz.core.mapper.RequestMapper;
 import cvut.fel.cz.core.model.Event;
 import cvut.fel.cz.core.model.Location;
 import cvut.fel.cz.core.model.User;
@@ -28,7 +27,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
@@ -50,8 +48,6 @@ public class EventServiceImpl implements EventService {
     private SecureKafkaTemplate secureKafkaTemplate;
     @Resource
     private PermissionChecker permissionChecker;
-    @Autowired
-    private RequestMapper requestMapper;
 
     @Override
     @Transactional
@@ -84,7 +80,6 @@ public class EventServiceImpl implements EventService {
 
         return eventMapper.toDTO(event);
     }
-
 
     @Override
     public EventDTO getEventById(Long eventId) {

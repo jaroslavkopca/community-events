@@ -8,6 +8,12 @@ import org.springframework.stereotype.Component;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Sinks;
 
+/**
+ * Broadcast server-sent events (SSE) to clients based on topic identifiers.
+ *
+ * <p>This component maintains a map of reactive sinks per topic.
+ * Each topic supports multiple subscribers and delivers the latest emitted value.</p>
+ */
 @Component
 public class SseTopicBroadcaster {
 
